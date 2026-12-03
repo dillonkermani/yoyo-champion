@@ -895,7 +895,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   (function(){ var e=byV['68356358635735'], b=document.querySelector('.drop [data-add]'); if(!e||!e.v.a){ b.disabled=true; b.textContent='Sold out'; b.removeAttribute('data-add'); } })();
 
   /* ladder */
-  var LADDER=[['arrow-dna','Step 1 · Learn','Responsive, with a fingerspin face. Your first tricks start here.'],['shutter','Step 2 · First metal','The yoyo that won a World title. Your first unresponsive throw.'],['vantage-yoyo','Step 3 · Compete','Wide 58 mm monometal built for contest combos.'],['olympus-yoyo','Step 4 · Flagship','Fusion Rim tri-material. The most yoyo we make.']];
+  var LADDER=[['arrow-dna','Step 1 · Learn','Responsive, with a fingerspin face. Your first tricks start here.'],['shutter','Step 2 · First metal','The yoyo that won a World title. Your first unresponsive throw.'],['vantage-yoyo','Step 3 · Compete','Wide 58 mm monometal built for contest combos.'],['olympus-yoyo','Step 4 · Flagship','Aluminum, stainless steel and POM in one Fusion Rim. The top of the line.']];
   document.getElementById('ladderGrid').innerHTML=LADDER.map(function(r){ var p=byH[r[0]]; if(!p) return ''; var v=firstV(p);
     return '<article class="rung"><div class="yo"><img src="'+vImg(p,v)+'" alt="'+esc(p.t)+'" width="640" height="640" loading="lazy" decoding="async"></div><div class="ped"><span class="step">'+r[1]+'</span><h3>'+esc(p.t.replace(/ Yoyo$/,''))+'</h3><p>'+r[2]+'</p><div class="pr">'+(minP(p)<maxP(p)?'<small>from</small>':'')+money(minP(p))+'</div>'+addBtn(p,v,'Add to cart')+'</div></article>'; }).join('');
 
