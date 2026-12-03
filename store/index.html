@@ -162,7 +162,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .spec{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
 .spec svg{width:44px;height:44px;flex:none}
 .side{flex:none;width:auto;filter:grayscale(1) contrast(1.08) drop-shadow(0 3px 4px rgba(0,0,0,.28));transition:filter .35s var(--ease)}
-.pc:hover .side,.pc:focus-within .side,tr:hover .side{filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+.pc:hover .side:not(.nomatch),.pc:focus-within .side:not(.nomatch),tr:hover .side:not(.nomatch){filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
 .spec .lone{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mute)}
 .spec dl{display:grid;grid-template-columns:repeat(3,auto);gap:2px 14px;margin:0;font-variant-numeric:tabular-nums}
 .spec dt{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);grid-row:1}
@@ -660,10 +660,21 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   }
 
   /* real side-on product photo, cut out and tone-normalized (scripts/build_side.py). Shown gray, color on hover. */
-  var SIDE={'vantage-yoyo':1,'super-g-hero-vs-villain':1,'overchill-yoyo':1,'vyral-mini-yoyo':1,'olympus-yoyo':1,'aira-yoyo':1,'shutter':1,'g-speed-yoyo':1,'g-force-yoyo':1,'super-g-yoyo':1,'shutter-mini-bimetal':1,'dna-king-yoyo':1};
+  var SIDE={'vantage-yoyo':['Hyper Blue','Liquid Titanium'],'super-g-hero-vs-villain':['Hero','Villain'],'overchill-yoyo':['Red','Black','Silver'],
+    'vyral-mini-yoyo':['Holiday Edition (Green w/Red Caps)','Black w/Green Caps','Silver w/Aqua Caps','Blue w/Orange Caps'],'olympus-yoyo':['Ares','Zeus','Dionysus','Hermes'],
+    'aira-yoyo':['Galaxy Void','Radiant Gold','Inferno','Aqua Mist','Obsidian','Confetti','Blue Steel'],'shutter':['Blue Silver Fade (2016 Nationals 1st Place)','Galaxy'],
+    'g-speed-yoyo':['Boosted Blue','Nitro Splash','Apex Red','Podium Gold','British Racing Green'],'g-force-yoyo':['Phantom Gold','Fire Red (Thomas Rajan Edition)','Electric Yellow (James Heder Edition)'],
+    'super-g-yoyo':['Aqua Wavelength Edition','Inferno','Silver Stealth','Silver w/Red Splash Polished Rims','Shiny Gold','Galaxy'],'shutter-mini-bimetal':['Aqua','Silver w/Rainbow Rim','Galaxy'],
+    'dna-king-yoyo':['Solid Gold','Galaxy','Superhero (Blue + Red Splash)']};
   var SIDE_AS={'christmas-mouse-aira':'aira-yoyo','shutter-free-replay-pro':'shutter'};
-  function side(p,px){ var h=SIDE_AS[p.h]||p.h; if(!SIDE[h]) return '';
-    var ht=Math.round((p.s?Math.min(p.s[0],58)/58:.95)*px); return '<img class="side" src="side/'+h+'.webp" alt="" height="'+ht+'" style="height:'+ht+'px" loading="lazy" decoding="async">'; }
+  /* side photo for the color being viewed; if that color has no side photo, the default one, kept gray */
+  function sideSrc(p,v){ var h=SIDE_AS[p.h]||p.h, cs=SIDE[h]; if(!cs) return null;
+    var c=v&&h===p.h&&v.o[0]&&cs.indexOf(v.o[0])>-1?v.o[0]:null;
+    return {src:'side/'+h+(c?'--'+c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'.webp',match:!!c}; }
+  function side(p,px,v){ var s=sideSrc(p,v); if(!s) return '';
+    var ht=Math.round((p.s?Math.min(p.s[0],58)/58:.95)*px); return '<img class="side'+(s.match?'':' nomatch')+'" src="'+s.src+'" alt="" height="'+ht+'" style="height:'+ht+'px" loading="lazy" decoding="async">'; }
+  /* the color to show when a view has no color picker: first in-stock color that has its own side photo */
+  function sideV(p){ var cs=SIDE[p.h]||[]; return p.v.filter(function(v){ return v.a&&cs.indexOf(v.o[0])>-1; })[0]||firstV(p); }
 
   /* ---------- cart ---------- */
   var cart={};
@@ -840,6 +851,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     function paint(){
       var v=cur(), url=STORE+'/products/'+p.h+'?variant='+v.id;
       img.src=vImg(p,v); img.alt=p.t+(p.opts.length?', '+v.o[0]:'');
+      var sd=el.querySelector('.spec .side'), ss=sd&&sideSrc(p,v); if(ss){ if(sd.getAttribute('src')!==ss.src) sd.src=ss.src; sd.classList.toggle('nomatch',!ss.match); }
       media.href=url; title.href=url;
       price.innerHTML=money(v.p)+(v.c?'<s>'+money(v.c)+'</s>':'')+(p.cat==='deal'?'<em>+ free gift</em>':(v.c?'<em>Save '+money(v.c-v.p)+'</em>':''));
       var b=[];
@@ -900,7 +912,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var key=sortK==='p'?'pr':sortK;
     CMP.sort(function(a,b){ return (a[key]<b[key]?-1:a[key]>b[key]?1:0)*sortDir; });
     tb.innerHTML=CMP.map(function(r){ var v=firstV(r.p);
-      return '<tr><td><div class="cnm"><img src="'+th(r.p.img)+'" alt="" width="48" height="48" loading="lazy" decoding="async">'+side(r.p,44)+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
+      return '<tr><td><div class="cnm"><img src="'+th(vImg(r.p,sideV(r.p)))+'" alt="" width="48" height="48" loading="lazy" decoding="async">'+side(r.p,44,sideV(r.p))+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
     document.querySelectorAll('#cmp thead th[data-k]').forEach(function(th){ if(th.dataset.k===sortK) th.setAttribute('aria-sort',sortDir>0?'ascending':'descending'); else th.removeAttribute('aria-sort'); });
   }
   document.querySelectorAll('#cmp thead th[data-k] button').forEach(function(b){ b.addEventListener('click',function(){ var k=b.parentNode.dataset.k; if(k===sortK) sortDir=-sortDir; else { sortK=k; sortDir=1; } paintCmp(); }); });

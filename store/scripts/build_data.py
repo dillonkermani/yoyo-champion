@@ -7,7 +7,8 @@ from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
 img_dir = os.path.join(out, "img")
-os.makedirs(img_dir, exist_ok=True)
+thumb_dir = os.path.join(img_dir, "t")
+os.makedirs(thumb_dir, exist_ok=True)
 products = json.load(open(src))["products"]
 
 SKIP = {"super-g-silver-red-splash-restock", "signed-poster"}  # private link / no photo
@@ -124,6 +125,14 @@ def fetch(item):
     im = im.resize((640, 640), Image.LANCZOS)
     im.save(path, "WEBP", quality=78, method=6)
 
+def thumb(k):
+    """144px copy in img/t/ for color swatches, the compare table and cart suggestions (shown at 40-48 CSS px)."""
+    path = os.path.join(thumb_dir, k + ".webp")
+    if os.path.exists(path):
+        return
+    im = Image.open(os.path.join(img_dir, k + ".webp")).convert("RGB")
+    im.resize((144, 144), Image.LANCZOS).save(path, "WEBP", quality=72, method=6)
+
 out_products = []
 for i, p in enumerate(products):
     if p["handle"] in SKIP:
@@ -157,6 +166,8 @@ for i, p in enumerate(products):
 
 with ThreadPoolExecutor(12) as ex:
     list(ex.map(fetch, jobs.items()))
+for k in jobs:
+    thumb(k)
 
 with open(os.path.join(out, "products.js"), "w") as f:
     f.write("/* Generated from gentrystein.com/products.json on build. Prices and stock are a snapshot. */\n")
