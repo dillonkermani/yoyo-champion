@@ -301,6 +301,16 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 .up img{width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
 .up .nm{font-weight:700;font-size:14px;line-height:1.2}
 .up .pr{font-size:13px;color:var(--mute)}
+.ups{max-height:48dvh;overflow-y:auto}
+.up .nm b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up .why{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
+.up .acts{display:flex;gap:6px;flex-wrap:wrap}
+.up.multi{grid-template-columns:48px 1fr}
+.up.multi .acts{grid-column:2}
+.up.swap{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:6px}
+.up .tag{display:inline-block;background:var(--neon);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.ci.new{animation:flash 1.6s ease}
+@keyframes flash{from{background:rgba(185,255,31,.4)}}
 .cart .ft{padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .cart .tot{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-bottom:4px}
 .cart .ft p{color:var(--mute);font-size:13px;margin:0 0 12px}
@@ -590,7 +600,8 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 <dialog class="cart" id="cart" aria-labelledby="cartTitle">
   <div class="hd"><h2 id="cartTitle">Your cart</h2><button class="x" type="button" id="cartClose" aria-label="Close cart">×</button></div>
   <div class="items" id="cartItems"></div>
-  <div class="ups" id="cartUps" hidden><h3>Add before you check out</h3><div id="upList"></div></div>
+  <div class="ups" id="cartUps" hidden><h3 id="upHead">Players also add</h3><div id="upList"></div></div>
+  <p class="sr" role="status" id="cartSay"></p>
   <div class="ft">
     <div class="tot"><span>Subtotal</span><span id="cartTot">$0</span></div>
     <p>Shipping and tax are calculated at checkout on gentrystein.com.</p>
@@ -633,8 +644,97 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   function checkoutUrl(){ return STORE+'/cart/'+ids().map(function(id){return id+':'+cart[id];}).join(','); }
   function save(){ try{ localStorage.setItem('yyc-cart',JSON.stringify(cart)); }catch(e){} }
   function setQty(id,q){ if(q<=0) delete cart[id]; else cart[id]=Math.min(9,q); save(); paintCart(); }
-  function add(id){ if(!byV[id]||!byV[id].v.a) return false; cart[id]=Math.min(9,(cart[id]||0)+1); save(); paintCart(); return true; }
-  var UPSELL=['form-pro-yoyo-string','pro-yoyo-bearing','single-yoyo-case','yoyo-holder'];
+  var lastAdd=null, flashId=null;
+  function add(id,focus){ if(!byV[id]||!byV[id].v.a) return false; cart[id]=Math.min(9,(cart[id]||0)+1); if(focus){ lastAdd=String(id); flashId=String(id); } save(); paintCart(); return true; }
+
+  /* ---------- upsells: what goes with what ----------
+     Traits per product. dna = fingerspin/DNA yoyo, str = DNA string already in the box,
+     pro = unresponsive (needs a bind), resp = responsive beginner yoyo, flag = flagship,
+     bi = steel rims, mini = mini size, drg = Dragons shells. */
+  var TR={
+    'vantage-yoyo':'pro','olympus-yoyo':'pro flag bi','g-force-yoyo':'pro flag bi','super-g-yoyo':'pro','super-g-hero-vs-villain':'pro',
+    'overchill-yoyo':'pro','aira-yoyo':'pro','christmas-mouse-aira':'pro','shutter':'pro','shutter-wide-angle':'pro','g-speed-yoyo':'pro',
+    'shutter-elite-yoyo':'pro flag bi','titanium-shutter-elite-yoyo':'pro flag','titanium-shutter-elite-yoyo-b-grade':'pro flag',
+    'shutter-mini-bimetal':'pro mini bi','jingle-balls-yoyo':'pro','big-deal-yoyo':'pro mini','replay-pro':'pro','shutter-free-replay-pro':'pro',
+    'shutter-competition-pack':'pro flag bi mini','dna-g-speed-yoyo-pack':'dna str pro',
+    'dna':'dna','dna-king-yoyo':'dna str','dna-yoyo-free-dna-string':'dna str','vyral-mini-yoyo':'dna mini',
+    'nine-dragons-yoyo':'dna drg','nine-dragons-yoyo-copy-1':'dna str drg','99-dragons':'dna drg bi','99-dragons-yoyo-free-dna-strings':'dna str drg bi',
+    'arrow-dna':'dna resp','vyral-dna-trick-pack':'dna str resp','ultimate-dna-yoyo-pack':'dna str resp',
+    'yoyo-master-pack':'resp','9xskh7evd1ks98ssee5z9uogy9iopk':'resp',
+    'pro-yoyo-bearing':'brg','center-track-yoyo-bearing':'brg'
+  };
+  /* same yoyo, sold as a deal with a free extra */
+  var SWAP={'dna':'dna-yoyo-free-dna-string','nine-dragons-yoyo':'nine-dragons-yoyo-copy-1','99-dragons':'99-dragons-yoyo-free-dna-strings','shutter':'shutter-free-replay-pro'};
+  /* single colorway -> the set variant of the same product */
+  var SET={'vantage-yoyo':'68053137522903','super-g-hero-vs-villain':'67939986735319'};
+  function lenOf(v){ var t=v.o.join(' '); return /short/i.test(t)?'Short':/long/i.test(t)?'Long':''; }
+  function lenLabel(v){ var l=lenOf(v); return l==='Short'?'Short 33″':l==='Long'?'Long 44″':''; }
+  function offers(){
+    var lines=ids().map(function(id){return byV[id];}); if(!lines.length) return [];
+    lines.sort(function(a,b){ return (String(b.v.id)===lastAdd)-(String(a.v.id)===lastAdd); });
+    var focus=lines[0], has={}, tr={}, ft={}, yoyos=0, top=0, sh=0, lg=0;
+    lines.forEach(function(e){ has[e.p.h]=1; (TR[e.p.h]||'').split(' ').forEach(function(t){ if(t){ tr[t]=1; if(e===focus) ft[t]=1; } });
+      if(e.p.cat==='yoyo'||e.p.cat==='deal'||e.p.cat==='pack') yoyos+=cart[e.v.id]*(e.p.h==='yoyo-master-pack'?3:/pack|replay-pro$/.test(e.p.h)&&e.p.cat!=='yoyo'?2:1);
+      top=Math.max(top,e.v.p); var l=lenOf(e.v); if(l==='Short') sh=1; if(l==='Long') lg=1; });
+    var pref=sh&&!lg?'Short':lg&&!sh?'Long':'';
+    var hasStr=has['form-pro-yoyo-string']||has['mzhtuv1qm6rsfjmeie8izknnx8493s'], hasDna=has['dna-string']||has['copy-dna-yoyo-string'];
+    var out=[], cap=Math.max(top*.6,9);
+
+    /* 1. one upgrade: free-extra deal or the set, for the newest line that has one */
+    lines.some(function(e){
+      var h=e.p.h, setId=SET[h], s=setId&&byV[setId];
+      if(s&&String(e.v.id)!==setId&&s.v.a&&!cart[setId]){ var sv=2*e.v.p-s.v.p;
+        if(sv>0){ out.push({swap:1,img:vImg(e.p,s.v),tag:'Save '+money(sv),nm:'Take the pair',why:'Both colorways for '+money(s.v.p)+' instead of '+money(2*e.v.p)+'.',btns:[{from:e.v.id,to:setId,label:'Upgrade +'+money(s.v.p-e.v.p)}]}); return true; } }
+      var d=byH[SWAP[h]]; if(!d) return false;
+      var c=d.v.filter(function(v){ return v.a&&v.o[0]===e.v.o[0]&&v.p-e.v.p<=2&&!cart[v.id]; }); if(!c.length) return false;
+      var isLen=!!lenOf(c[0]); if(isLen&&pref){ var f=c.filter(function(v){return lenOf(v)===pref;}); if(f.length) c=f; }
+      if(isLen) hasDna=1; c=c.slice(0,3); var dl=Math.min.apply(null,c.map(function(v){return v.p-e.v.p;}));
+      out.push({swap:1,img:d.img,tag:'Free extra',nm:isLen?'Same yoyo + free DNA string':'Same yoyo + free Replay Pro',
+        why:(dl>0?'Only +'+money(dl)+'. ':'Same price. ')+(isLen?(c.length>1?'Under 5′4″? Go Short.':'The swivel string made for the DNA trick.'):'Pick the Replay Pro color.'),
+        btns:c.map(function(v){ return {from:e.v.id,to:v.id,label:c.length>1?(isLen?lenLabel(v):v.o[1]):'Swap it in'}; })});
+      return true;
+    });
+
+    /* 2. add-ons, scored. A rule that matches the product just added goes first. */
+    var cand=[];
+    function x(score,trait,h,why,pick,nocap){
+      var p=byH[h]; if(!p||has[h]) return;
+      var vs=p.v.filter(function(v){ return v.a&&(!pick||pick(v)); }); if(!vs.length) return;
+      if(!nocap&&vs[0].p>cap) return;
+      cand.push({score:score+(trait&&ft[trait]?25:0),p:p,vs:vs,why:why});
+    }
+    function three(v){ return /\b3 strings/.test(v.o.join(' ')); }
+    if(tr.dna&&!hasDna){
+      var both=byH['dna-string']?byH['dna-string'].v.filter(function(v){return v.a&&three(v);}):[];
+      var pk=pref&&both.some(function(v){return lenOf(v)===pref;})?function(v){return three(v)&&lenOf(v)===pref;}:three;
+      if(!tr.str||ft.dna&&!ft.str) x(90,'dna','dna-string','Made for the DNA trick. The swivel lets the string untwist while you play.',pk);
+      else x(45,'dna','dna-string','One comes in the box. String wears out, so keep spares.',pk);
+    }
+    if(!hasStr){
+      if(tr.pro){ x(80,'pro','form-pro-yoyo-string','String is made to wear out. Practice a lot and you will want a fresh one every few days.');
+        if(!byH['form-pro-yoyo-string']||!avail(byH['form-pro-yoyo-string'])) x(78,'pro','mzhtuv1qm6rsfjmeie8izknnx8493s','String is made to wear out. Keep a fresh pack around.'); }
+      else if(tr.resp) x(80,'resp','mzhtuv1qm6rsfjmeie8izknnx8493s','Swap string when it looks fuzzy or frayed. Ten spares.');
+    }
+    if(yoyos>=3&&total()>=100) x(72,null,'10-yoyo-case','Holds 10 yoyos'+(tr.mini?', with 2 slots sized for minis.':', all in one place.'),null,true);
+    if(yoyos>=1&&!has['10-yoyo-case']){
+      if(top>=50) x(top>=100?82:70,null,'single-yoyo-case','Hard shell with a carabiner. Keeps a metal yoyo safe in your bag.');
+      else if(!has['single-yoyo-case']) x(50,null,'yoyo-holder','Clips one yoyo to your bag so it goes where you go.');
+    }
+    if(tr.bi) x(66,'bi','bimetal-yoyo-rim-alignment-tool','Knock a steel rim out of place? This seats it back.');
+    if(tr.brg) x(85,'brg','long-spin-bearing-lube','One drop after cleaning keeps a bearing spinning long.',null,true);
+    else if(tr.pro&&yoyos) x(55,'pro','long-spin-bearing-lube','Bearings rarely need replacing. They need a clean, then one drop of this.');
+    if(tr.flag&&!has['center-track-yoyo-bearing']) x(48,'flag','pro-yoyo-bearing','A fresh bearing swaps in under a minute.');
+    if(tr.drg) x(52,'drg','nine-dragons-replacement-shells','Swap the shell color on your Dragons.');
+    if(hasStr||hasDna||tr.brg) x(40,null,'yoyofactory-multitool','Cuts string to length and pulls bearings. Lives on your keys.',null,true);
+    cand.sort(function(a,b){ return b.score-a.score; });
+    cand.slice(0,3-out.length).forEach(function(c){
+      var two=c.p.h==='dna-string'&&c.vs.length>1;
+      out.push({p:c.p,img:c.p.img,nm:c.p.t,price:c.vs[0].p,why:c.why,
+        sub:!two&&vName(c.p,c.vs[0])?vName(c.p,c.vs[0]):'',
+        btns:(two?c.vs:[c.vs[0]]).map(function(v){ return {to:v.id,label:two?lenLabel(v):'Add'}; })});
+    });
+    return {focus:focus,list:out};
+  }
   function paintCart(){
     var n=count(), t=total();
     document.getElementById('cartCount').textContent=n;
@@ -645,13 +745,16 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var box=document.getElementById('cartItems');
     if(!n){ box.innerHTML='<p class="empty">Your cart is empty. Add a yoyo and it shows up here.</p>'; }
     else box.innerHTML=ids().map(function(id){ var e=byV[id];
-      return '<div class="ci"><img src="'+vImg(e.p,e.v)+'" alt="" width="72" height="72"><div><div class="nm">'+esc(short(e.p.t))+'</div>'+(vName(e.p,e.v)?'<div class="vr">'+esc(vName(e.p,e.v))+'</div>':'')+
+      return '<div class="ci'+(id===flashId?' new':'')+'"><img src="'+vImg(e.p,e.v)+'" alt="" width="72" height="72"><div><div class="nm">'+esc(short(e.p.t))+'</div>'+(vName(e.p,e.v)?'<div class="vr">'+esc(vName(e.p,e.v))+'</div>':'')+
         '<div class="qty"><button type="button" data-q="'+id+'" data-d="-1" aria-label="Remove one '+esc(e.p.t)+'">−</button><span>'+cart[id]+'</span><button type="button" data-q="'+id+'" data-d="1" aria-label="Add one more '+esc(e.p.t)+'">+</button></div></div><div class="pr">'+money(e.v.p*cart[id])+'</div></div>'; }).join('');
-    var inCart={}; ids().forEach(function(id){ inCart[byV[id].p.h]=1; });
-    var ups=UPSELL.map(function(h){return byH[h];}).filter(function(p){ return p&&avail(p)&&!inCart[p.h]; }).slice(0,2);
-    document.getElementById('cartUps').hidden=!n||!ups.length;
-    document.getElementById('upList').innerHTML=ups.map(function(p){ var v=firstV(p);
-      return '<div class="up"><img src="'+p.img+'" alt="" width="48" height="48"><div><div class="nm">'+esc(p.t)+'</div><div class="pr">'+money(v.p)+(vName(p,v)?' · '+esc(vName(p,v)):'')+'</div></div><button class="btn sm" type="button" data-add="'+v.id+'" aria-label="Add '+esc(p.t)+' to cart">Add</button></div>'; }).join('');
+    flashId=null;
+    var o=n?offers():{list:[]}, ups=o.list;
+    document.getElementById('cartUps').hidden=!ups.length;
+    if(ups.length) document.getElementById('upHead').textContent=lastAdd&&cart[lastAdd]?'Goes with your '+short(o.focus.p.t).replace(/ yoyo$/i,''):'Players also add';
+    document.getElementById('upList').innerHTML=ups.map(function(u){
+      var acts=u.btns.map(function(b){ return '<button class="btn sm'+(u.swap?' neon':'')+'" type="button" '+(b.from?'data-swap="'+b.from+':'+b.to+'"':'data-add="'+b.to+'"')+' aria-label="'+esc((u.swap?u.nm+', ':'Add '+u.nm+' ')+(b.label==='Add'?'':b.label))+'">'+esc(b.label)+'</button>'; }).join('');
+      return '<div class="up'+(u.swap?' swap':'')+(u.btns.length>1||u.swap?' multi':'')+'"><img src="'+u.img+'" alt="" width="48" height="48"><div>'+(u.tag?'<span class="tag">'+esc(u.tag)+'</span>':'')+
+        '<div class="nm">'+esc(u.nm)+(u.price?' · <b>'+money(u.price)+'</b>':'')+'</div>'+(u.sub?'<div class="pr">'+esc(u.sub)+'</div>':'')+'<div class="why">'+esc(u.why)+'</div></div><div class="acts">'+acts+'</div></div>'; }).join('');
   }
   function openCart(){ if(!dlg.open){ dlg.showModal(); paintCart(); } }
   document.getElementById('cartOpen').addEventListener('click',openCart);
@@ -660,12 +763,21 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   dlg.addEventListener('close',paintCart);
   dlg.addEventListener('click',function(e){
     if(e.target===dlg){ dlg.close(); return; }
-    var q=e.target.closest('[data-q]'); if(q) setQty(q.dataset.q,(cart[q.dataset.q]||0)+(+q.dataset.d));
+    var q=e.target.closest('[data-q]'); if(q){ setQty(q.dataset.q,(cart[q.dataset.q]||0)+(+q.dataset.d)); return; }
+    var w=e.target.closest('[data-swap]'); if(w){ var pr=w.dataset.swap.split(':'), to=byV[pr[1]];
+      if(!to||!to.v.a||!cart[pr[0]]) return;
+      if(cart[pr[0]]>1) cart[pr[0]]--; else delete cart[pr[0]];
+      cart[pr[1]]=Math.min(9,(cart[pr[1]]||0)+1); lastAdd=pr[1]; flashId=pr[1]; save(); paintCart(); said('Swapped. '+to.p.t+' is in your cart.'); }
   });
+  function said(t){ document.getElementById('cartSay').textContent=t; var g=document.getElementById('cartGo'); if(dlg.open&&!dlg.contains(document.activeElement)) g.focus(); }
   /* any [data-add] button anywhere adds that variant */
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-add]'); if(!b||b.disabled) return;
-    if(add(b.dataset.add)&&!b.closest('dialog')){ var old=b.dataset.label||b.textContent; b.dataset.label=old; b.textContent='Added ✓'; b.classList.add('added'); clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent=old; b.classList.remove('added'); },1600); }
+    var inCart=!!b.closest('dialog'), e2=byV[b.dataset.add];
+    if(!add(b.dataset.add,!inCart)) return;
+    if(inCart){ said('Added '+e2.p.t+'.'); return; }
+    var old=b.dataset.label||b.textContent; b.dataset.label=old; b.textContent='Added ✓'; b.classList.add('added'); clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent=old; b.classList.remove('added'); },1600);
+    openCart(); said('Added '+e2.p.t+'.');
   });
 
   /* ---------- product card ---------- */

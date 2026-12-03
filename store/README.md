@@ -17,3 +17,15 @@ python3 store/scripts/build_data.py /tmp/products.json store
 Preview locally with `cd store && python3 -m http.server`.
 
 The to-scale yoyo outlines, spec bars and limited-run stamp are drawn in code from the catalog data.
+
+## Upsells in the cart
+
+Adding a product opens the cart drawer with up to three suggestions under "Goes with your …".
+The rules live in `index.html` (`TR`, `SWAP`, `SET`, `offers()`):
+
+- **Upgrade (max one):** swap a yoyo for the same yoyo sold as a free-extra deal (same color, at most $2 more),
+  or swap a single colorway for the set when the set is cheaper than two singles.
+- **Add-ons:** picked by product traits (DNA/fingerspin, unresponsive, responsive, flagship, steel rims, mini)
+  and scored so the match for the product just added comes first. Reasons are paraphrased from the
+  YoYoChampion blog and product pages.
+- Nothing sold out, already in the cart, or over 60% of the priciest cart line is offered. Accessory-only carts get no pitch.
