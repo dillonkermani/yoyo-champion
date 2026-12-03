@@ -35,3 +35,9 @@ The rules live in `index.html` (`TR`, `SWAP`, `SET`, `offers()`):
 `side/<handle>.webp` are the real side-on product photos, cut out of their white background with tones
 normalized (`scripts/build_side.py`, needs numpy, scipy, Pillow). The page shows them in gray and reveals the
 color on hover. Only yoyos that have a true side-on photo on gentrystein.com get one; the rest show none.
+
+## Yoyo Finder (helper.js)
+
+A guided helper behind the "Help me choose" button: a few button questions (who it is for, style, budget,
+height for DNA string length) and it recommends an in-stock yoyo with a reason and an add button.
+Rule-based from `PICKS` in `helper.js`; it runs in the browser only, with no network calls, storage or free text.
