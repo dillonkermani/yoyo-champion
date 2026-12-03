@@ -84,6 +84,16 @@ BLURB = {
 def clean(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", s or ""))).strip()
 
+def specs(text):
+    """[diameter mm, width mm, weight g] when the description lists all three."""
+    out = []
+    for k in ("Diameter", "Width", "Weight"):
+        m = re.search(k + r"\s*:?\s*([\d.]+)\s*(?:mm|g)", text, re.I)
+        if not m:
+            return None
+        out.append(float(m.group(1)))
+    return out
+
 def category(p):
     h = p["handle"]
     if "free" in h or "+ FREE" in p["title"]:
@@ -142,6 +152,7 @@ for i, p in enumerate(products):
         "cat": category(p), "opts": opts if opts != ["Title"] else [],
         "img": main, "img2": alt, "vimg": seen_img, "v": variants,
         "b": BLURB.get(p["handle"]) or clean(p["body_html"])[:110],
+        "s": specs(clean(p["body_html"])),
     })
 
 with ThreadPoolExecutor(12) as ex:
