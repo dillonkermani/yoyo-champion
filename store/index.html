@@ -6,10 +6,15 @@
 <title>YoYoChampion Store</title>
 <meta name="description" content="Yoyos designed by 2x World Champion Gentry Stein. Find your level, compare specs, build a cart and check out on gentrystein.com.">
 <meta name="theme-color" content="#0b0b0b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&display=swap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YoYoChampion">
+<meta property="og:title" content="YoYoChampion Store">
+<meta property="og:description" content="Yoyos designed by 2x World Champion Gentry Stein. Find your level, compare specs, build a cart and check out on gentrystein.com.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/jost-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Jost variable (latin), self-hosted: one request on our own origin instead of render-blocking CSS + a font from two Google hosts. */
+@font-face{font-family:"Jost";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/jost-latin-wght.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Layout: black/white YoYoChampion storefront. One neon "string" accent carries every buy action and graphic. */
 :root{
   color-scheme:light;
@@ -65,7 +70,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 
 /* offer bar + header */
 .offer{background:var(--night);color:#fff;font-size:14px;font-weight:500;text-align:center;padding:10px 16px}
-.offer a{color:var(--neon);font-weight:700;text-underline-offset:3px;display:inline-block;padding:4px 0}
+.offer a{color:var(--neon);font-weight:700;text-underline-offset:3px;display:inline-block;padding:12px 0;margin:-8px 0}
 .offer b{font-weight:700}
 .top{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}
@@ -135,6 +140,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .meter .ticks i{height:18px;background:var(--neon);border-radius:1px}
 .drop .buy{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .drop .buy .price{font-size:40px;font-weight:800;line-height:1}
+.drop .buy .tlink{display:inline-flex;align-items:center;min-height:44px}
 
 /* product card */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -165,7 +171,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .sw .lbl{width:100%;font-size:12px;color:var(--mute);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw .lbl b{color:var(--ink);font-weight:600}
 .sw button{width:40px;height:40px;border-radius:50%;border:0;padding:3px;background:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);position:relative}
-.sw button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.sw button{overflow:hidden;display:grid;place-items:center}
+.sw button img{width:80%;height:80%;border-radius:0;object-fit:contain}
 .sw button[aria-checked="true"]{box-shadow:inset 0 0 0 2.5px var(--ink)}
 .sw button.oos{opacity:.45}
 .sw button.oos::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;background:var(--ink);transform:rotate(-45deg)}
@@ -173,7 +180,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .sw button.txt.oos::after{display:none}
 .sw button.txt.oos{text-decoration:line-through}
 .opt label{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:4px}
-.opt select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font:500 14px var(--font);color:var(--ink)}
+.opt select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 10px;font:500 14px var(--font);color:var(--ink)}
 .pc-foot{margin-top:auto;display:grid;gap:10px;padding-top:4px}
 .price{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .price s{font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
@@ -197,7 +204,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
 .rung{display:flex;flex-direction:column;min-width:0}
 .rung .yo{position:relative;z-index:1;width:min(190px,74%);aspect-ratio:1;margin:0 auto -34px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--ink);box-shadow:0 18px 30px -18px rgba(0,0,0,.5)}
-.rung .yo img{width:100%;height:100%;object-fit:cover}
+.rung .yo{display:grid;place-items:center}
+.rung .yo img{width:90%;height:90%;object-fit:contain}
 .rung .ped{background:var(--ink);color:#fff;border-radius:var(--r) var(--r) 0 0;border-top:6px solid var(--neon);padding:50px 18px 18px;display:flex;flex-direction:column;gap:6px}
 .rung:nth-child(1) .ped{min-height:250px}.rung:nth-child(2) .ped{min-height:300px}.rung:nth-child(3) .ped{min-height:350px}.rung:nth-child(4) .ped{min-height:400px}
 .rung .step{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--neon)}
@@ -228,7 +236,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 table{border-collapse:collapse;width:100%;min-width:780px;font-variant-numeric:tabular-nums}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 thead th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700;background:var(--soft);white-space:nowrap}
-thead th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+thead th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
 thead th button:hover{color:var(--ink)}
 thead th button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 thead th[aria-sort="ascending"] button::after{content:"▲";font-size:9px;color:var(--ink)}
@@ -237,6 +245,8 @@ tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#fafaf8}
 .cnm{display:flex;align-items:center;gap:12px;font-weight:800;text-transform:uppercase;min-width:240px}
 .cnm img{width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.cnm img.side,.spec img.side{width:auto;max-width:none;border:0;border-radius:0;object-fit:contain;overflow:visible}
+.cnm img.side{width:54px;max-height:46px}
 .cnm svg{width:40px;height:40px;flex:none}
 .bar{display:flex;align-items:center;gap:8px;min-width:120px}
 .bar i{display:block;height:8px;border-radius:4px;background:var(--ink);min-width:4px}
@@ -351,14 +361,13 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   .spec svg{display:none}
   .spec{flex-direction:column;align-items:flex-start}
   .spec .side{height:40px!important}
-  .spec dd{white-space:nowrap;font-size:12.5px}
-  .spec dl{gap:0 8px}
-  .spec dt{font-size:9.5px}
   .spec .lone{font-size:10.5px}
-  .spec dl{gap:0 10px}
-  .spec dd{font-size:13px}
-  .sw button{width:34px;height:34px;padding:2px}
-  .sw button.txt{min-height:34px;padding:2px 9px;font-size:12px}
+  /* three spec columns have to fit a 137px card body (360px phone) without clipping "Weight" */
+  .spec dl{gap:0 6px}
+  .spec dt{font-size:9px;letter-spacing:.04em}
+  .spec dd{white-space:nowrap;font-size:12px;letter-spacing:-.01em}
+  .sw button{padding:2px}
+  .sw button.txt{min-height:40px;padding:2px 10px;font-size:12px}
   .price{font-size:19px}
   .price em{display:block;margin:4px 0 0}
   .pc .btn{padding:0 10px;font-size:12.5px;letter-spacing:.03em}
@@ -368,6 +377,12 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   .stamp{width:104px;height:104px}
   .cartbar .sum small{display:none}
   .faq details p{padding-right:0}
+}
+@media (max-width:380px){
+  .spec{padding:6px 5px}
+  .spec dl{gap:0 4px}
+  .spec dd{font-size:11.5px}
+  .pc h3{overflow-wrap:anywhere}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -396,8 +411,8 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 <main id="top">
 <section class="hero" aria-label="Play like a champion">
   <div class="bg">
-    <img src="media/hero.webp" alt="" width="1600" height="730">
-    <video id="heroVid" muted loop playsinline preload="metadata" poster="media/hero.webp" aria-hidden="true" tabindex="-1"><source src="media/hero.mp4" type="video/mp4"></video>
+    <picture><source media="(max-width:560px)" srcset="media/hero-m.webp" width="640" height="730"><img src="media/hero.webp" alt="" width="1600" height="730" fetchpriority="high"></picture>
+    <video id="heroVid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   </div>
   <svg class="string" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 120 C 260 40, 420 300, 660 210 S 900 -40, 1120 150 S 1300 520, 1180 610 S 940 560, 1010 470 S 1290 430, 1460 700"/></svg>
   <button class="vidbtn" type="button" id="vidBtn" aria-pressed="false">Pause video</button>
@@ -424,7 +439,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     </div>
     <div class="levels">
       <article class="lvl">
-        <img src="media/beginner.webp" alt="A green responsive yoyo spinning on a fingertip" width="900" height="900" loading="lazy">
+        <img src="media/beginner.webp" alt="A green responsive yoyo spinning on a fingertip" width="900" height="900" loading="lazy" decoding="async">
         <div class="in">
           <span class="tag">Beginner · responsive</span>
           <h3>First throw</h3>
@@ -434,7 +449,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
         </div>
       </article>
       <article class="lvl">
-        <img src="media/reel-dna-king.webp" alt="A yoyo spinning on its side, balanced on a player's head" width="600" height="1069" loading="lazy">
+        <img src="media/reel-dna-king.webp" alt="A yoyo spinning on its side, balanced on a player's head" width="600" height="1069" loading="lazy" decoding="async">
         <div class="in">
           <span class="tag">DNA · fingerspin</span>
           <h3>The viral trick</h3>
@@ -444,7 +459,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
         </div>
       </article>
       <article class="lvl">
-        <img src="media/pro.webp" alt="A gold metal yoyo mounted on neon green string" width="800" height="800" loading="lazy">
+        <img src="media/pro.webp" alt="A gold metal yoyo mounted on neon green string" width="800" height="800" loading="lazy" decoding="async">
         <div class="in">
           <span class="tag">Pro · unresponsive</span>
           <h3>Stage ready</h3>
@@ -460,7 +475,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 <section class="drop night" id="drop">
   <div class="wrap">
     <div class="pic">
-      <img src="img/178ef9c48c.webp" alt="Gold Christmas Mouse AIRA yoyo engraved with a mouse in a Santa hat" width="640" height="640" loading="lazy">
+      <img src="img/178ef9c48c.webp" alt="Gold Christmas Mouse AIRA yoyo engraved with a mouse in a Santa hat" width="640" height="640" loading="lazy" decoding="async">
       <svg class="stamp" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="73" fill="#0b0b0b"/><circle cx="75" cy="75" r="44" fill="none" stroke="#b9ff1f" stroke-width="1.5"/><defs><path id="circ" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><text font-family="Jost,sans-serif" font-weight="800" font-size="13.5" letter-spacing="3.2" fill="#b9ff1f"><textPath href="#circ">LIMITED RUN · 50 MADE · LIMITED RUN · 50 MADE ·</textPath></text><text x="75" y="88" text-anchor="middle" font-family="Jost,sans-serif" font-weight="900" font-size="38" fill="#fff">50</text></svg>
     </div>
     <div>
@@ -635,6 +650,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   function vImg(p,v){ return (v.o[0]&&p.vimg[v.o[0]])||p.img; }
   function vName(p,v){ return p.opts.length?v.o.join(' / '):''; }
   function short(t){ return t.replace(/ \+ FREE.*$/i,''); }
+  function th(src){ return src.replace(/^img\//,'img/t/'); } /* 144px copy for swatches and other small slots */
 
   /* ---------- graphic: yoyo profile drawn to scale (mm) ---------- */
   function profile(d,w){
@@ -647,7 +663,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   var SIDE={'vantage-yoyo':1,'super-g-hero-vs-villain':1,'overchill-yoyo':1,'vyral-mini-yoyo':1,'olympus-yoyo':1,'aira-yoyo':1,'shutter':1,'g-speed-yoyo':1,'g-force-yoyo':1,'super-g-yoyo':1,'shutter-mini-bimetal':1,'dna-king-yoyo':1};
   var SIDE_AS={'christmas-mouse-aira':'aira-yoyo','shutter-free-replay-pro':'shutter'};
   function side(p,px){ var h=SIDE_AS[p.h]||p.h; if(!SIDE[h]) return '';
-    var ht=Math.round((p.s?Math.min(p.s[0],58)/58:.95)*px); return '<img class="side" src="side/'+h+'.webp" alt="" height="'+ht+'" style="height:'+ht+'px" loading="lazy">'; }
+    var ht=Math.round((p.s?Math.min(p.s[0],58)/58:.95)*px); return '<img class="side" src="side/'+h+'.webp" alt="" height="'+ht+'" style="height:'+ht+'px" loading="lazy" decoding="async">'; }
 
   /* ---------- cart ---------- */
   var cart={};
@@ -768,7 +784,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     if(ups.length) document.getElementById('upHead').textContent=lastAdd&&cart[lastAdd]?'Goes with your '+short(o.focus.p.t).replace(/ yoyo$/i,''):'Players also add';
     document.getElementById('upList').innerHTML=ups.map(function(u){
       var acts=u.btns.map(function(b){ return '<button class="btn sm'+(u.swap?' neon':'')+'" type="button" '+(b.from?'data-swap="'+b.from+':'+b.to+'"':'data-add="'+b.to+'"')+' aria-label="'+esc((u.swap?u.nm+', ':'Add '+u.nm+' ')+(b.label==='Add'?'':b.label))+'">'+esc(b.label)+'</button>'; }).join('');
-      return '<div class="up'+(u.swap?' swap':'')+(u.btns.length>1||u.swap?' multi':'')+'"><img src="'+u.img+'" alt="" width="48" height="48"><div>'+(u.tag?'<span class="tag">'+esc(u.tag)+'</span>':'')+
+      return '<div class="up'+(u.swap?' swap':'')+(u.btns.length>1||u.swap?' multi':'')+'"><img src="'+th(u.img)+'" alt="" width="48" height="48" decoding="async"><div>'+(u.tag?'<span class="tag">'+esc(u.tag)+'</span>':'')+
         '<div class="nm">'+esc(u.nm)+(u.price?' · <b>'+money(u.price)+'</b>':'')+'</div>'+(u.sub?'<div class="pr">'+esc(u.sub)+'</div>':'')+'<div class="why">'+esc(u.why)+'</div></div><div class="acts">'+acts+'</div></div>'; }).join('');
   }
   function openCart(){ if(!dlg.open){ dlg.showModal(); paintCart(); } }
@@ -789,10 +805,12 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-add]'); if(!b||b.disabled) return;
     var inCart=!!b.closest('dialog'), e2=byV[b.dataset.add];
-    if(!add(b.dataset.add,!inCart)) return;
+    if(!e2||!e2.v.a) return;
+    if(!inCart&&!dlg.open) dlg.showModal(); /* open first so the add paints the cart once, not twice */
+    add(b.dataset.add,!inCart);
     if(inCart){ said('Added '+e2.p.t+'.'); return; }
     var old=b.dataset.label||b.textContent; b.dataset.label=old; b.textContent='Added ✓'; b.classList.add('added'); clearTimeout(b._t); b._t=setTimeout(function(){ b.textContent=old; b.classList.remove('added'); },1600);
-    openCart(); said('Added '+e2.p.t+'.');
+    said('Added '+e2.p.t+'.');
   });
 
   /* ---------- product card ---------- */
@@ -801,13 +819,13 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var el=document.createElement('article'); el.className='pc';
     var state={sel:firstV(p).o.slice()};
     var o1=[]; p.v.forEach(function(v){ if(v.o[0]!=null&&o1.indexOf(v.o[0])<0) o1.push(v.o[0]); });
-    var html='<a class="pc-media" target="_blank" rel="noopener"><span class="badges"></span><img loading="lazy" width="640" height="640" alt=""></a><div class="pc-body"><h3><a target="_blank" rel="noopener">'+esc(short(p.t))+'</a></h3><p class="b">'+esc(p.b)+'</p>';
+    var html='<a class="pc-media" target="_blank" rel="noopener"><span class="badges"></span><img loading="lazy" decoding="async" width="640" height="640" alt=""></a><div class="pc-body"><h3><a target="_blank" rel="noopener">'+esc(short(p.t))+'</a></h3><p class="b">'+esc(p.b)+'</p>';
     if(!p.s&&side(p,56)) html+='<div class="spec">'+side(p,56)+'<span class="lone">Side profile</span></div>';
     if(p.s) html+='<div class="spec">'+side(p,56)+'<dl><dt>Dia.</dt><dd>'+p.s[0]+' mm</dd><dt>Width</dt><dd>'+p.s[1]+' mm</dd><dt>Weight</dt><dd>'+p.s[2]+' g</dd></dl></div>';
     if(p.opts.length){
       html+='<div class="sw" role="radiogroup" aria-label="'+esc(p.opts[0])+'"><span class="lbl">'+esc(p.opts[0])+': <b></b></span>';
       o1.forEach(function(name){ var im=p.vimg[name], any=p.v.some(function(v){return v.o[0]===name&&v.a;});
-        html+='<button type="button" role="radio" class="'+(im?'':'txt ')+(any?'':'oos')+'" data-v="'+esc(name)+'" aria-label="'+esc(name)+(any?'':' (sold out)')+'" title="'+esc(name)+'">'+(im?'<img src="'+im+'" alt="" loading="lazy" width="640" height="640">':esc(name))+'</button>'; });
+        html+='<button type="button" role="radio" class="'+(im?'':'txt ')+(any?'':'oos')+'" data-v="'+esc(name)+'" aria-label="'+esc(name)+(any?'':' (sold out)')+'" title="'+esc(name)+'">'+(im?'<img src="'+th(im)+'" alt="" loading="lazy" decoding="async" width="144" height="144">':esc(name))+'</button>'; });
       html+='</div>';
       for(var i=1;i<p.opts.length;i++){
         var vals=[]; p.v.forEach(function(v){ if(v.o[i]!=null&&vals.indexOf(v.o[i])<0) vals.push(v.o[i]); });
@@ -866,12 +884,12 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   /* ladder */
   var LADDER=[['arrow-dna','Step 1 · Learn','Responsive, with a fingerspin face. Your first tricks start here.'],['shutter','Step 2 · First metal','The yoyo that won a World title. Your first unresponsive throw.'],['vantage-yoyo','Step 3 · Compete','Wide 58 mm monometal built for contest combos.'],['olympus-yoyo','Step 4 · Flagship','Fusion Rim tri-material. The most yoyo we make.']];
   document.getElementById('ladderGrid').innerHTML=LADDER.map(function(r){ var p=byH[r[0]]; if(!p) return ''; var v=firstV(p);
-    return '<article class="rung"><div class="yo"><img src="'+vImg(p,v)+'" alt="'+esc(p.t)+'" width="640" height="640" loading="lazy"></div><div class="ped"><span class="step">'+r[1]+'</span><h3>'+esc(p.t.replace(/ Yoyo$/,''))+'</h3><p>'+r[2]+'</p><div class="pr">'+(minP(p)<maxP(p)?'<small>from</small>':'')+money(minP(p))+'</div>'+addBtn(p,v,'Add to cart')+'</div></article>'; }).join('');
+    return '<article class="rung"><div class="yo"><img src="'+vImg(p,v)+'" alt="'+esc(p.t)+'" width="640" height="640" loading="lazy" decoding="async"></div><div class="ped"><span class="step">'+r[1]+'</span><h3>'+esc(p.t.replace(/ Yoyo$/,''))+'</h3><p>'+r[2]+'</p><div class="pr">'+(minP(p)<maxP(p)?'<small>from</small>':'')+money(minP(p))+'</div>'+addBtn(p,v,'Add to cart')+'</div></article>'; }).join('');
 
   /* stage and street photos, each tied to the yoyo in the shot */
   var REELS=[['olympus-stage','olympus-yoyo','US Nationals stage'],['vyral','vyral-dna-trick-pack','Fingerspin practice'],['hero-villain','super-g-hero-vs-villain','Limited colorway'],['dna-king','dna-king-yoyo','DNA, the hard way'],['super-g','super-g-yoyo','Fresh out of the box'],['olympus-stage2','olympus-yoyo','Contest freestyle'],['g-speed','g-speed-yoyo','Street session']];
   document.getElementById('reels').innerHTML=REELS.map(function(r){ var p=byH[r[1]]; if(!p) return ''; var v=firstV(p);
-    return '<figure class="reel"><img src="media/reel-'+r[0]+'.webp" alt="'+esc(r[2]+' with the '+short(p.t))+'" loading="lazy" width="600" height="1067"><span class="cap">'+r[2]+'</span><figcaption class="chipbar"><div><div class="nm">'+esc(short(p.t))+'</div><div class="pr">'+(minP(p)<maxP(p)?'from ':'')+money(minP(p))+'</div></div>'+(v.a?addBtn(p,v,'Add'):'')+'</figcaption></figure>'; }).join('');
+    return '<figure class="reel"><img src="media/reel-'+r[0]+'.webp" alt="'+esc(r[2]+' with the '+short(p.t))+'" loading="lazy" decoding="async" width="600" height="1067"><span class="cap">'+r[2]+'</span><figcaption class="chipbar"><div><div class="nm">'+esc(short(p.t))+'</div><div class="pr">'+(minP(p)<maxP(p)?'from ':'')+money(minP(p))+'</div></div>'+(v.a?addBtn(p,v,'Add'):'')+'</figcaption></figure>'; }).join('');
 
   /* compare table */
   var CMP=C.filter(function(p){ return p.s&&p.cat!=='deal'; }).map(function(p){ return {p:p,t:p.t,d:p.s[0],w:p.s[1],g:p.s[2],pr:minP(p)}; });
@@ -882,7 +900,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var key=sortK==='p'?'pr':sortK;
     CMP.sort(function(a,b){ return (a[key]<b[key]?-1:a[key]>b[key]?1:0)*sortDir; });
     tb.innerHTML=CMP.map(function(r){ var v=firstV(r.p);
-      return '<tr><td><div class="cnm"><img src="'+r.p.img+'" alt="" width="48" height="48" loading="lazy">'+side(r.p,44)+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
+      return '<tr><td><div class="cnm"><img src="'+th(r.p.img)+'" alt="" width="48" height="48" loading="lazy" decoding="async">'+side(r.p,44)+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
     document.querySelectorAll('#cmp thead th[data-k]').forEach(function(th){ if(th.dataset.k===sortK) th.setAttribute('aria-sort',sortDir>0?'ascending':'descending'); else th.removeAttribute('aria-sort'); });
   }
   document.querySelectorAll('#cmp thead th[data-k] button').forEach(function(b){ b.addEventListener('click',function(){ var k=b.parentNode.dataset.k; if(k===sortK) sortDir=-sortDir; else { sortK=k; sortDir=1; } paintCmp(); }); });
@@ -890,33 +908,40 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 
   /* shop all */
   var CATS=[['all','All'],['yoyo','Yoyos'],['deal','Deals'],['pack','Packs'],['parts','String & bearings'],['gear','Cases & gear']];
-  var chipBox=document.getElementById('chips'), cat='all', stock=document.getElementById('inStock'), sort=document.getElementById('sort'), LIMIT=8, showAll=false, more=document.getElementById('more');
+  var chipBox=document.getElementById('chips'), cat='all', stock=document.getElementById('inStock'), sort=document.getElementById('sort'), LIMIT=8, showAll=false, more=document.getElementById('more'), gen=0;
   CATS.forEach(function(c){ var n=c[0]==='all'?C.length:C.filter(function(p){return p.cat===c[0];}).length;
     var b=document.createElement('button'); b.type='button'; b.dataset.c=c[0]; b.setAttribute('aria-pressed',c[0]==='all'); b.innerHTML=esc(c[1])+'<span>'+n+'</span>'; b.addEventListener('click',function(){ setCat(c[0]); }); chipBox.appendChild(b); });
   function setCat(c){ cat=c; showAll=false; chipBox.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.c===c); }); renderAll(); }
-  function renderAll(){
+  /* grow=true (Show all): keep the cards already on screen, add one screenful now and the rest after the tap has painted */
+  function renderAll(grow){
     var list=C.filter(function(p){ return (cat==='all'||p.cat===cat)&&(!stock.checked||avail(p)); });
     if(sort.value==='new') list.sort(function(a,b){ return (avail(b)-avail(a))||(a.d<b.d?1:-1); });
     if(sort.value==='low') list.sort(function(a,b){ return minP(a)-minP(b); });
     if(sort.value==='high') list.sort(function(a,b){ return minP(b)-minP(a); });
     var tot=list.length, shown=showAll?tot:Math.min(tot,LIMIT);
-    fill('allGrid',list.slice(0,shown),{k:'a'});
+    var g=document.getElementById('allGrid'), tk=++gen, have=grow===true?g.children.length:0;
+    function put(part){ part.forEach(function(p){ g.appendChild(card(p,{k:'a'})); }); }
+    if(have){ put(list.slice(have,have+8)); var rest=list.slice(have+8,shown); if(rest.length) setTimeout(function(){ if(tk===gen) put(rest); },50); }
+    else fill('allGrid',list.slice(0,shown),{k:'a'});
     more.hidden=shown>=tot; more.textContent='Show all '+tot+' products';
     var dt=new Date((window.CATALOG.updated||'2026-12-03')+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     document.getElementById('countLine').textContent='Showing '+shown+' of '+tot+' products. Prices and stock as of '+dt+'.';
     document.getElementById('stamp').textContent=dt;
   }
-  more.addEventListener('click',function(){ var n=document.querySelectorAll('#allGrid .pc').length; showAll=true; renderAll(); var nx=document.querySelectorAll('#allGrid .pc')[n]; if(nx){ var a=nx.querySelector('h3 a'); if(a) a.focus({preventScroll:true}); } });
+  more.addEventListener('click',function(){ var n=document.querySelectorAll('#allGrid .pc').length; showAll=true; renderAll(true); var nx=document.querySelectorAll('#allGrid .pc')[n]; if(nx){ var a=nx.querySelector('h3 a'); if(a) a.focus({preventScroll:true}); } });
   stock.addEventListener('change',function(){ showAll=false; renderAll(); }); sort.addEventListener('change',function(){ showAll=false; renderAll(); });
   renderAll();
   document.querySelectorAll('[data-jump]').forEach(function(a){ a.addEventListener('click',function(){ setCat(a.dataset.jump); }); });
 
   /* hero video: plays only when motion is allowed; visible pause control */
-  var vid=document.getElementById('heroVid'), vb=document.getElementById('vidBtn'), paused=rmq.matches;
-  function syncVid(){ vb.setAttribute('aria-pressed',paused); vb.textContent=paused?'Play video':'Pause video'; if(paused){ vid.pause(); } else { var pr=vid.play(); if(pr&&pr.catch) pr.catch(function(){}); } }
+  /* The file is not requested until it will play: after the page has loaded, never with reduced motion,
+     and on Save-Data or a 2g/3g connection only when the shopper taps Play. Phones get the cropped, smaller encode. */
+  var vid=document.getElementById('heroVid'), vb=document.getElementById('vidBtn'), conn=navigator.connection||{};
+  var lite=!!conn.saveData||/(^|-)[23]g$/.test(conn.effectiveType||''), paused=rmq.matches||lite;
+  function syncVid(){ vb.setAttribute('aria-pressed',paused); vb.textContent=paused?'Play video':'Pause video'; if(paused){ vid.pause(); } else { if(!vid.getAttribute('src')) vid.src=matchMedia('(max-width:560px)').matches?'media/hero-m.mp4':'media/hero.mp4'; var pr=vid.play(); if(pr&&pr.catch) pr.catch(function(){}); } }
   vb.addEventListener('click',function(){ paused=!paused; syncVid(); });
-  if(rmq.addEventListener) rmq.addEventListener('change',function(){ paused=rmq.matches; syncVid(); });
-  syncVid();
+  if(rmq.addEventListener) rmq.addEventListener('change',function(){ paused=rmq.matches||lite; syncVid(); });
+  if(paused||document.readyState==='complete') syncVid(); else window.addEventListener('load',function(){ setTimeout(syncVid,0); });
 
   paintCart();
 })();
