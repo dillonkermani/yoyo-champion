@@ -155,6 +155,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .pc .b{color:var(--mute);font-size:14.5px;line-height:1.4}
 .spec{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
 .spec svg{width:44px;height:44px;flex:none}
+.side{flex:none;width:auto;filter:grayscale(1) contrast(1.08) drop-shadow(0 3px 4px rgba(0,0,0,.28));transition:filter .35s var(--ease)}
+.pc:hover .side,.pc:focus-within .side,tr:hover .side{filter:drop-shadow(0 3px 4px rgba(0,0,0,.28))}
+.spec .lone{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mute)}
 .spec dl{display:grid;grid-template-columns:repeat(3,auto);gap:2px 14px;margin:0;font-variant-numeric:tabular-nums}
 .spec dt{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);grid-row:1}
 .spec dd{margin:0;font-weight:700;font-size:14px;grid-row:2}
@@ -346,6 +349,12 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   .pc .b{display:none}
   .spec{padding:6px 8px;gap:6px}
   .spec svg{display:none}
+  .spec{flex-direction:column;align-items:flex-start}
+  .spec .side{height:40px!important}
+  .spec dd{white-space:nowrap;font-size:12.5px}
+  .spec dl{gap:0 8px}
+  .spec dt{font-size:9.5px}
+  .spec .lone{font-size:10.5px}
   .spec dl{gap:0 10px}
   .spec dd{font-size:13px}
   .sw button{width:34px;height:34px;padding:2px}
@@ -634,6 +643,12 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     return '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 42V3" stroke="#7fbf00" stroke-width="2" stroke-linecap="round" fill="none"/><path d="'+half(1)+half(-1)+'" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="'+(cx-g-1)+'" y="'+(cy-3)+'" width="'+(2*g+2)+'" height="6" fill="currentColor"/></svg>';
   }
 
+  /* real side-on product photo, cut out and tone-normalized (scripts/build_side.py). Shown gray, color on hover. */
+  var SIDE={'vantage-yoyo':1,'super-g-hero-vs-villain':1,'overchill-yoyo':1,'vyral-mini-yoyo':1,'olympus-yoyo':1,'aira-yoyo':1,'shutter':1,'g-speed-yoyo':1,'g-force-yoyo':1,'super-g-yoyo':1,'shutter-mini-bimetal':1,'dna-king-yoyo':1};
+  var SIDE_AS={'christmas-mouse-aira':'aira-yoyo','shutter-free-replay-pro':'shutter'};
+  function side(p,px){ var h=SIDE_AS[p.h]||p.h; if(!SIDE[h]) return '';
+    var ht=Math.round((p.s?Math.min(p.s[0],58)/58:.95)*px); return '<img class="side" src="side/'+h+'.webp" alt="" height="'+ht+'" style="height:'+ht+'px" loading="lazy">'; }
+
   /* ---------- cart ---------- */
   var cart={};
   try{ var saved=JSON.parse(localStorage.getItem('yyc-cart')||'{}'); Object.keys(saved).forEach(function(id){ if(byV[id]&&byV[id].v.a&&saved[id]>0) cart[id]=Math.min(9,saved[id]|0); }); }catch(e){}
@@ -787,7 +802,8 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var state={sel:firstV(p).o.slice()};
     var o1=[]; p.v.forEach(function(v){ if(v.o[0]!=null&&o1.indexOf(v.o[0])<0) o1.push(v.o[0]); });
     var html='<a class="pc-media" target="_blank" rel="noopener"><span class="badges"></span><img loading="lazy" width="640" height="640" alt=""></a><div class="pc-body"><h3><a target="_blank" rel="noopener">'+esc(short(p.t))+'</a></h3><p class="b">'+esc(p.b)+'</p>';
-    if(p.s) html+='<div class="spec">'+profile(p.s[0],p.s[1])+'<dl><dt>Dia.</dt><dd>'+p.s[0]+' mm</dd><dt>Width</dt><dd>'+p.s[1]+' mm</dd><dt>Weight</dt><dd>'+p.s[2]+' g</dd></dl></div>';
+    if(!p.s&&side(p,56)) html+='<div class="spec">'+side(p,56)+'<span class="lone">Side profile</span></div>';
+    if(p.s) html+='<div class="spec">'+side(p,56)+'<dl><dt>Dia.</dt><dd>'+p.s[0]+' mm</dd><dt>Width</dt><dd>'+p.s[1]+' mm</dd><dt>Weight</dt><dd>'+p.s[2]+' g</dd></dl></div>';
     if(p.opts.length){
       html+='<div class="sw" role="radiogroup" aria-label="'+esc(p.opts[0])+'"><span class="lbl">'+esc(p.opts[0])+': <b></b></span>';
       o1.forEach(function(name){ var im=p.vimg[name], any=p.v.some(function(v){return v.o[0]===name&&v.a;});
@@ -866,7 +882,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     var key=sortK==='p'?'pr':sortK;
     CMP.sort(function(a,b){ return (a[key]<b[key]?-1:a[key]>b[key]?1:0)*sortDir; });
     tb.innerHTML=CMP.map(function(r){ var v=firstV(r.p);
-      return '<tr><td><div class="cnm"><img src="'+r.p.img+'" alt="" width="48" height="48" loading="lazy">'+profile(r.d,r.w)+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
+      return '<tr><td><div class="cnm"><img src="'+r.p.img+'" alt="" width="48" height="48" loading="lazy">'+side(r.p,44)+'<a class="tlink" href="'+STORE+'/products/'+r.p.h+'" target="_blank" rel="noopener">'+esc(r.t.replace(/ Yoyo.*$/,''))+'</a></div></td><td>'+barCell(r.d,mx.d,'mm')+'</td><td>'+barCell(r.w,mx.w,'mm')+'</td><td>'+barCell(r.g,mx.g,'g')+'</td><td><b>'+(minP(r.p)<maxP(r.p)?'from ':'')+money(r.pr)+'</b></td><td>'+(v.a?addBtn(r.p,v,'Add'):'<span style="color:var(--mute)">Sold out</span>')+'</td></tr>'; }).join('');
     document.querySelectorAll('#cmp thead th[data-k]').forEach(function(th){ if(th.dataset.k===sortK) th.setAttribute('aria-sort',sortDir>0?'ascending':'descending'); else th.removeAttribute('aria-sort'); });
   }
   document.querySelectorAll('#cmp thead th[data-k] button').forEach(function(b){ b.addEventListener('click',function(){ var k=b.parentNode.dataset.k; if(k===sortK) sortDir=-sortDir; else { sortK=k; sortDir=1; } paintCmp(); }); });

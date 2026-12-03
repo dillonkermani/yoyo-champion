@@ -29,3 +29,9 @@ The rules live in `index.html` (`TR`, `SWAP`, `SET`, `offers()`):
   and scored so the match for the product just added comes first. Reasons are paraphrased from the
   YoYoChampion blog and product pages.
 - Nothing sold out, already in the cart, or over 60% of the priciest cart line is offered. Accessory-only carts get no pitch.
+
+## Side profiles
+
+`side/<handle>.webp` are the real side-on product photos, cut out of their white background with tones
+normalized (`scripts/build_side.py`, needs numpy, scipy, Pillow). The page shows them in gray and reveals the
+color on hover. Only yoyos that have a true side-on photo on gentrystein.com get one; the rest show none.
