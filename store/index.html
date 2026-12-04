@@ -358,6 +358,8 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 .cart .tot{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-bottom:4px}
 .cart .ft p{color:var(--mute);font-size:13px;margin:0 0 12px}
 .cart .ft .btn{border-color:var(--ink)}
+.cart .ft .ghost{margin-top:8px;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.cart .ft .ghost:hover{background:var(--soft)}
 .cart .ft .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
 
 /* responsive */
@@ -686,6 +688,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     <div class="saved" id="cartSaved" hidden></div>
     <p>Shipping and tax at checkout.</p>
     <a class="btn neon block" id="cartGo" target="_blank" rel="noopener">Checkout on gentrystein.com</a>
+    <button class="btn ghost block" type="button" id="cartKeep">Keep shopping</button>
   </div>
 </dialog>
 
@@ -888,6 +891,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   document.getElementById('cartOpen').addEventListener('click',openCart);
   document.getElementById('barOpen').addEventListener('click',openCart);
   document.getElementById('cartClose').addEventListener('click',function(){ dlg.close(); });
+  document.getElementById('cartKeep').addEventListener('click',function(){ dlg.close(); });
   dlg.addEventListener('close',paintCart);
   dlg.addEventListener('click',function(e){
     if(e.target===dlg){ dlg.close(); return; }
