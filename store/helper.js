@@ -167,31 +167,35 @@
   }
   /* product card with its own color (and string length) picker */
   function showCard(p,why,main){
-    var vs=p.v, sel=null, el=say('','bot yf-pick');
+    /* only the yoyo's own color here; bundle extras (free string length, free Replay Pro color) are picked in the cart */
+    var vs=p.v, sel=null, el=say('','bot yf-pick'), opts=p.opts||[];
+    var EX=[]; opts.forEach(function(n,i){ if(/string|replay|length/i.test(n)) EX.push(i); });
+    var LEN=/\s*\((?:short|long)[^)]*\)\s*$/i;
+    function pv(v,i){ return i===0?String(v.o[0]).replace(LEN,''):v.o[i]; }
     var def=avs(p).filter(function(v){ return !A.len||!lenOf(v)||lenOf(v)===A.len; })[0]||avs(p)[0]||vs[0];
-    sel=def.o.slice();
-    var o1=[]; vs.forEach(function(v){ if(o1.indexOf(v.o[0])<0) o1.push(v.o[0]); });
-    var others=[]; for(var i=1;i<(p.opts||[]).length;i++){ var vals=[]; vs.forEach(function(v){ if(v.o[i]!=null&&vals.indexOf(v.o[i])<0) vals.push(v.o[i]); }); others.push({i:i,name:p.opts[i],vals:vals}); }
-    var hasLen=vs.some(lenOf);
+    sel=def.o.map(function(_,i){ return pv(def,i); });
+    var showSw=opts.length&&EX.indexOf(0)<0, o1=[], im1={}; vs.forEach(function(v){ var k=pv(v,0); if(o1.indexOf(k)<0){ o1.push(k); im1[k]=p.vimg&&p.vimg[v.o[0]]; } });
+    var others=[]; for(var i=1;i<opts.length;i++){ if(EX.indexOf(i)>-1) continue; var vals=[]; vs.forEach(function(v){ if(v.o[i]!=null&&vals.indexOf(v.o[i])<0) vals.push(v.o[i]); }); others.push({i:i,name:opts[i],vals:vals}); }
     el.innerHTML='<div class="yf-card"><img class="yf-main" src="" alt="" width="96" height="96"><div><div class="yf-nm">'+esc(nm(p))+'</div><div class="yf-pr"></div></div></div>'+
       (why?'<p class="yf-why">'+esc(why)+'</p>':'')+
-      ((p.opts||[]).length?'<div class="yf-lbl">'+esc(p.opts[0])+': <b></b></div><div class="yf-sw" role="radiogroup" aria-label="'+esc(p.opts[0])+'">'+o1.map(function(n){
-        var im=p.vimg&&p.vimg[n], ok=vs.some(function(v){ return v.o[0]===n&&v.a; });
+      (showSw?'<div class="yf-lbl">'+esc(opts[0])+': <b></b></div><div class="yf-sw" role="radiogroup" aria-label="'+esc(opts[0])+'">'+o1.map(function(n){
+        var im=im1[n], ok=vs.some(function(v){ return pv(v,0)===n&&v.a; });
         return '<button type="button" role="radio" data-o="0" data-v="'+esc(n)+'" class="'+(im?'':'txt ')+(ok?'':'oos')+'" title="'+esc(n)+'" aria-label="'+esc(n)+(ok?'':' (sold out)')+'">'+(im?'<img src="'+esc(th(im))+'" alt="" width="36" height="36" loading="lazy">':esc(n))+'</button>'; }).join('')+'</div>':'')+
       others.map(function(g){ return '<div class="yf-lbl">'+esc(g.name)+'</div><div class="yf-sw" role="radiogroup" aria-label="'+esc(g.name)+'">'+g.vals.map(function(x){ return '<button type="button" role="radio" class="txt" data-o="'+g.i+'" data-v="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')+'</div>'; }).join('')+
-      (hasLen&&!A.len?'<p class="yf-hint">DNA string: Short if under 5′4″, Long if taller.</p>':'')+
       '<div class="yf-act"><button type="button" class="yf-btn"></button><a class="yf-link" target="_blank" rel="noopener">Details</a></div>';
     var img=el.querySelector('.yf-main'), pr=el.querySelector('.yf-pr'), lbl=el.querySelector('.yf-lbl b'), btn=el.querySelector('.yf-btn'), link=el.querySelector('.yf-link');
-    function cur(){ return vs.filter(function(v){ return v.o.every(function(x,i){ return x===sel[i]; }); })[0]||vs.filter(function(v){ return v.o[0]===sel[0]&&v.a; })[0]||vs.filter(function(v){ return v.o[0]===sel[0]; })[0]; }
+    function match(v){ return v.o.every(function(_,i){ return EX.indexOf(i)>-1||pv(v,i)===sel[i]; }); }
+    function cur(){ var m=vs.filter(match), a=m.filter(function(v){ return v.a; }); var pref=a.filter(function(v){ return A.len&&lenOf(v)===A.len; });
+      return pref[0]||a[0]||m[0]||vs.filter(function(v){ return pv(v,0)===sel[0]&&v.a; })[0]||vs.filter(function(v){ return pv(v,0)===sel[0]; })[0]; }
     function paint(){
-      var v=cur(); sel=v.o.slice();
-      img.src=th((v.o[0]&&p.vimg&&p.vimg[v.o[0]])||p.img); img.alt=nm(p)+(p.opts&&p.opts.length?', '+v.o[0]:'');
+      var v=cur(); sel=v.o.map(function(_,i){ return pv(v,i); });
+      img.src=th((v.o[0]&&p.vimg&&p.vimg[v.o[0]])||p.img); img.alt=nm(p)+(showSw?', '+sel[0]:'');
       pr.innerHTML=money(v.p)+(v.c?' <s>'+money(v.c)+'</s>':'');
-      if(lbl) lbl.textContent=v.o[0];
+      if(lbl) lbl.textContent=sel[0];
       [].slice.call(el.querySelectorAll('.yf-sw button')).forEach(function(b){ var on=sel[+b.dataset.o]===b.dataset.v; b.setAttribute('aria-checked',on); b.tabIndex=on?0:-1;
-        if(+b.dataset.o>0){ var ok=vs.some(function(x){ return x.o[0]===sel[0]&&x.o[+b.dataset.o]===b.dataset.v&&x.a; }); b.classList.toggle('oos',!ok); } });
+        if(+b.dataset.o>0){ var ok=vs.some(function(x){ return pv(x,0)===sel[0]&&x.o[+b.dataset.o]===b.dataset.v&&x.a; }); b.classList.toggle('oos',!ok); } });
       btn.disabled=!v.a; btn.textContent=v.a?'Add to cart':'Sold out';
-      if(v.a){ btn.dataset.add=v.id; btn.setAttribute('aria-label','Add '+nm(p)+(v.o.length&&p.opts.length?', '+v.o.join(', '):'')+' to cart'); } else { delete btn.dataset.add; btn.removeAttribute('aria-label'); }
+      if(v.a){ btn.dataset.add=v.id; btn.setAttribute('aria-label','Add '+nm(p)+(showSw?', '+sel[0]:'')+' to cart'); } else { delete btn.dataset.add; btn.removeAttribute('aria-label'); }
       link.href=STORE+'/products/'+p.h+'?variant='+v.id;
     }
     el.addEventListener('click',function(e){ var b=e.target.closest('.yf-sw button'); if(!b) return; sel[+b.dataset.o]=b.dataset.v; paint(); });
