@@ -809,7 +809,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
       var c=d.v.filter(function(v){ return v.a&&v.o[0]===e.v.o[0]&&v.p-e.v.p<=2&&!cart[v.id]; }); if(!c.length) return false;
       var isLen=!!lenOf(c[0]); if(isLen&&pref){ var f=c.filter(function(v){return lenOf(v)===pref;}); if(f.length) c=f; }
       if(isLen) hasDna=1; c=c.slice(0,3); var dl=Math.min.apply(null,c.map(function(v){return v.p-e.v.p;}));
-      out.push({swap:1,img:d.img,tag:'Free extra',nm:isLen?'Same yoyo + free DNA string':'Same yoyo + free Replay Pro',
+      out.push({swap:1,img:vImg(d,c[0]),tag:'Free extra',nm:isLen?'Same yoyo + free DNA string':'Same yoyo + free Replay Pro',
         why:(dl>0?'Only +'+money(dl)+'. ':'Same price. ')+'',
         btns:[{from:e.v.id,to:c[0].id,label:'Swap it in'}]});
       return true;
@@ -849,7 +849,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     cand.sort(function(a,b){ return b.score-a.score; });
     cand.slice(0,3-out.length).forEach(function(c){
       var two=c.p.h==='dna-string'&&c.vs.length>1;
-      out.push({p:c.p,img:c.p.img,nm:c.p.t,price:c.vs[0].p,why:c.why,
+      out.push({p:c.p,img:vImg(c.p,c.vs[0]),nm:c.p.t,price:c.vs[0].p,why:c.why,
         sub:!two&&vName(c.p,c.vs[0])?vName(c.p,c.vs[0]):'',
         btns:(two?c.vs:[c.vs[0]]).map(function(v){ return {to:v.id,label:two?lenLabel(v):'Add'}; })});
     });
