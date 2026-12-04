@@ -15,6 +15,15 @@ curl -sL "https://gentrystein.com/products.json?limit=250" -o /tmp/products.json
 python3 store/scripts/build_data.py /tmp/products.json store
 ```
 
+The header menu mirrors gentrystein.com (Shop, Community, Learn, FAQ). Shop's Beginner, Pro, DNA and
+Accessories filters use the same product lists as the original site. Refresh them after the catalog:
+
+```
+mkdir -p /tmp/cols && for c in beginner-yoyos pro-yoyos dna-yoyos accessories; do
+  curl -sL "https://gentrystein.com/collections/$c/products.json?limit=250" -o /tmp/cols/$c.json; done
+python3 store/scripts/build_menu.py /tmp/cols store
+```
+
 Preview locally with `cd store && python3 -m http.server`.
 
 The to-scale yoyo outlines, spec bars and limited-run stamp are drawn in code from the catalog data.

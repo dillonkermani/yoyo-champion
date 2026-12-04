@@ -77,7 +77,20 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}
 .logo{display:flex;align-items:center;min-height:44px}
 .logo img{height:38px;width:auto}
-.top nav{display:flex;gap:4px}
+.top nav{display:flex;gap:4px;align-items:center}
+.top .tr{display:flex;align-items:center;gap:8px}
+.top nav summary,.top nav>a,.top nav li a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;color:var(--ink)}
+.top nav summary{list-style:none;gap:6px}
+.top nav summary::-webkit-details-marker{display:none}
+.top nav summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.top nav details[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.top nav summary:hover,.top nav li a:hover{background:var(--soft)}
+.dd{position:relative}
+.dd ul{list-style:none;margin:0;padding:6px;position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.top nav li a{border-radius:10px;letter-spacing:.04em;text-transform:none;font-size:15px;font-weight:600}
+.menubtn{display:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);place-items:center;cursor:pointer;padding:0}
+.menubtn svg{width:22px;height:22px}
+.top nav .acct{display:none}
 .top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
 .top nav a:hover{background:var(--soft)}
 .top nav a.hot{color:var(--sale)}
@@ -350,7 +363,15 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 /* responsive */
 @media (max-width:1100px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .top nav{display:none}
+}
+@media (max-width:900px){
+  /* phone/tablet: same menu, opened from the Menu button */
+  .menubtn{display:grid}
+  .top nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);padding:6px 16px 14px;max-height:calc(100svh - 68px);overflow:auto;box-shadow:0 24px 40px -24px rgba(0,0,0,.4)}
+  .top nav.open{display:flex}
+  .top nav summary,.top nav>a{justify-content:space-between;border-radius:10px;padding:0 8px;min-height:52px;border-bottom:1px solid var(--line)}
+  .top nav>a.acct{display:flex}
+  .dd ul{position:static;border:0;box-shadow:none;padding:2px 0 8px 8px;min-width:0}
 }
 @media (max-width:860px){
   .levels{grid-template-columns:1fr}
@@ -419,14 +440,36 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="YoYoChampion store home"><img src="img/logo.png" alt="YoYoChampion" width="200" height="89"></a>
-    <nav aria-label="Main">
-      <a href="#level">Find your level</a>
-      <a href="#new">New releases</a>
+    <nav id="menu" aria-label="Main">
+      <details class="dd"><summary>Shop</summary><ul>
+        <li><a href="#shop" data-cat="all">Shop all</a></li>
+        <li><a href="#new">New releases</a></li>
+        <li><a href="#shop" data-cat="beginner">Beginner yoyos</a></li>
+        <li><a href="#shop" data-cat="pro">Pro yoyos</a></li>
+        <li><a href="#shop" data-cat="dna">DNA yoyos</a></li>
+        <li><a href="#shop" data-cat="acc">Accessories</a></li>
+      </ul></details>
       <a class="hot" href="#deals">Deals</a>
-      <a href="#compare">Compare</a>
-      <a href="#shop">Shop all</a>
+      <details class="dd"><summary>Community</summary><ul>
+        <li><a href="https://gentrystein.com/pages/how-yoyochampion-began" target="_blank" rel="noopener">Our story</a></li>
+        <li><a href="https://gentrystein.com/pages/community" target="_blank" rel="noopener">Community</a></li>
+        <li><a href="https://gentrystein.com/pages/our-champions" target="_blank" rel="noopener">Champions</a></li>
+        <li><a href="https://gentrystein.com/pages/the-podium" target="_blank" rel="noopener">The Podium</a></li>
+      </ul></details>
+      <details class="dd"><summary>Learn</summary><ul>
+        <li><a href="https://gentrystein.com/blogs/yoyochampion-blog" target="_blank" rel="noopener">Blog</a></li>
+        <li><a href="https://gentrystein.com/pages/private-coaching" target="_blank" rel="noopener">Yoyo lessons</a></li>
+      </ul></details>
+      <details class="dd"><summary>FAQ</summary><ul>
+        <li><a href="https://gentrystein.com/pages/contact" target="_blank" rel="noopener">Contact</a></li>
+        <li><a href="https://gentrystein.com/pages/help-center-faq" target="_blank" rel="noopener">FAQ</a></li>
+      </ul></details>
+      <a class="acct" href="https://gentrystein.com/account" target="_blank" rel="noopener">Account</a>
     </nav>
+    <div class="tr">
+    <button class="menubtn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr">Menu</span></button>
     <button class="cartbtn" type="button" id="cartOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="t">Cart</span><span class="n" id="cartCount">0</span><span class="sr">items in cart</span></button>
+    </div>
   </div>
 </header>
 
@@ -466,7 +509,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
           <h3>First throw</h3>
           <p>Comes back with a tug.</p>
           <div class="pick" data-pick="yoyo-master-pack"></div>
-          <a class="more" href="#shop" data-jump="pack">See all starter packs</a>
+          <a class="more" href="#shop" data-jump="beginner">See all beginner yoyos</a>
         </div>
       </article>
       <article class="lvl">
@@ -647,6 +690,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 </dialog>
 
 <script src="products.js"></script>
+<script src="collections.js"></script>
 <script>
 (function(){
   var STORE='https://gentrystein.com';
@@ -1002,14 +1046,16 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   paintCmp();
 
   /* shop all */
-  var CATS=[['all','All'],['yoyo','Yoyos'],['deal','Deals'],['pack','Packs'],['parts','String & bearings'],['gear','Cases & gear']];
+  /* same directory as gentrystein.com's Shop menu (collections.js), plus deals */
+  var COLS=window.COLS||{}, CATS=[['all','All'],['beginner','Beginner'],['pro','Pro'],['dna','DNA'],['acc','Accessories'],['deal','Deals']];
+  function inCat(p,c){ return c==='all'||(COLS[c]?COLS[c].indexOf(p.h)>-1:p.cat===c); }
   var chipBox=document.getElementById('chips'), cat='all', stock=document.getElementById('inStock'), sort=document.getElementById('sort'), LIMIT=8, showAll=false, more=document.getElementById('more'), gen=0;
-  CATS.forEach(function(c){ var n=c[0]==='all'?C.length:C.filter(function(p){return p.cat===c[0];}).length;
+  CATS.forEach(function(c){ var n=C.filter(function(p){ return inCat(p,c[0]); }).length;
     var b=document.createElement('button'); b.type='button'; b.dataset.c=c[0]; b.setAttribute('aria-pressed',c[0]==='all'); b.innerHTML=esc(c[1])+'<span>'+n+'</span>'; b.addEventListener('click',function(){ setCat(c[0]); }); chipBox.appendChild(b); });
   function setCat(c){ cat=c; showAll=false; chipBox.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.c===c); }); renderAll(); }
   /* grow=true (Show all): keep the cards already on screen, add one screenful now and the rest after the tap has painted */
   function renderAll(grow){
-    var list=C.filter(function(p){ return (cat==='all'||p.cat===cat)&&(!stock.checked||avail(p)); });
+    var list=C.filter(function(p){ return inCat(p,cat)&&(!stock.checked||avail(p)); });
     if(sort.value==='new') list.sort(function(a,b){ return (avail(b)-avail(a))||(a.d<b.d?1:-1); });
     if(sort.value==='low') list.sort(function(a,b){ return minP(a)-minP(b); });
     if(sort.value==='high') list.sort(function(a,b){ return minP(b)-minP(a); });
@@ -1027,6 +1073,22 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   stock.addEventListener('change',function(){ showAll=false; renderAll(); }); sort.addEventListener('change',function(){ showAll=false; renderAll(); });
   renderAll();
   document.querySelectorAll('[data-jump]').forEach(function(a){ a.addEventListener('click',function(){ setCat(a.dataset.jump); }); });
+
+  /* main menu: dropdowns on desktop, one panel on phones */
+  (function(){
+    var nav=document.getElementById('menu'), btn=document.getElementById('menuBtn'), dds=[].slice.call(nav.querySelectorAll('details'));
+    function closeAll(except){ dds.forEach(function(d){ if(d!==except) d.open=false; }); }
+    function setMenu(on){ nav.classList.toggle('open',on); btn.setAttribute('aria-expanded',on); btn.querySelector('path').setAttribute('d',on?'M6 6l12 12M18 6L6 18':'M4 7h16M4 12h16M4 17h16'); if(on){ dds[0].open=true; } else closeAll(); }
+    btn.addEventListener('click',function(){ setMenu(!nav.classList.contains('open')); });
+    dds.forEach(function(d){ d.querySelector('summary').addEventListener('click',function(){ if(!nav.classList.contains('open')) closeAll(d); }); });
+    nav.addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; var h=a.getAttribute('href');
+      if(a.dataset.cat) setCat(a.dataset.cat);
+      setMenu(false);
+      if(h.charAt(0)==='#'){ var t=document.querySelector(h); if(t){ e.preventDefault(); requestAnimationFrame(function(){ t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); if(history.replaceState) history.replaceState(null,'',h); }); } } });
+    document.addEventListener('click',function(e){ if(!e.target.closest('.top')) setMenu(false); });
+    document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var o=dds.filter(function(d){ return d.open; })[0];
+      if(nav.classList.contains('open')){ setMenu(false); btn.focus(); } else if(o){ o.open=false; o.querySelector('summary').focus(); } });
+  })();
 
   /* hero video: plays only when motion is allowed; visible pause control */
   /* The file is not requested until it will play: after the page has loaded, never with reduced motion,
