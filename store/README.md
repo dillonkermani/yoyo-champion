@@ -39,9 +39,12 @@ color on hover. Only yoyos that have a true side-on photo on gentrystein.com get
 
 ## Yoyo Finder (helper.js)
 
-A guided helper behind the "Help me choose" button: a few button questions (who it is for, style, budget,
-height for DNA string length) and it recommends an in-stock yoyo with a reason and an add button.
-Rule-based from `PICKS` in `helper.js`; it runs in the browser only, with no network calls, storage or free text.
+The "Help me choose" helper. It asks who the yoyo is for (me, my kid, a gift) and then only what that
+audience can answer: kids get an age question (under 8 goes straight to responsive picks), gift buyers get
+"how much do they play", players get their level and style. Shoppers can also type freely ("gift for my
+9 year old", "DNA yoyo under $60", "olympus"); the text is read with keyword rules on the device and never
+sent or stored. The pick shows its own color (and DNA string length) picker before adding to cart.
+Rules live in `PICKS` and `read()`.
 
 ## Speed and caching
 
