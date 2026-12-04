@@ -356,6 +356,11 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   .reels{grid-auto-columns:62%}
 }
 @media (max-width:560px){
+  /* phones: one clear path. Hero, level, drop, new, deals, shop, short FAQ. */
+  #ladder,#setup,#compare,#proof .stats,.proofbar,.head .kicker,.lvl .in>p,.lvl .more,.drop .meter,.spec .lone,.up .why,.foot p,.countline,.foot a[href="#compare"]{display:none!important}
+  .hero .sub{font-size:16px}
+  section{padding:40px 0}
+  .head{margin-bottom:18px}
   .logo img{height:32px}
   .cartbtn .t{display:none}
   .pc-body{padding:10px 10px 12px;gap:8px}
@@ -396,7 +401,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 </style>
 </head>
 <body>
-<div class="offer"><b>Holiday deals are live.</b> Free DNA string or a free Replay Pro with select yoyos. <a href="#deals">See the deals</a></div>
+<div class="offer"><b>Holiday deals:</b> free gift with select yoyos. <a href="#deals">See the deals</a></div>
 
 <header class="top">
   <div class="wrap">
@@ -422,15 +427,15 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <button class="vidbtn" type="button" id="vidBtn" aria-pressed="false">Pause video</button>
   <div class="wrap">
     <h1><span>Play like</span><span>a <span class="n">champion</span></span></h1>
-    <p class="sub">Yoyos designed by 2× World Champion Gentry Stein. Tell us where you are and we'll put the right one in your hand.</p>
+    <p class="sub">Designed by 2× World Champion Gentry Stein.</p>
     <div class="ctas">
       <a class="btn neon" href="#level">I'm new to yoyo</a>
       <a class="btn ghost" href="#new">I already throw</a>
     </div>
     <div class="proofbar">
-      <div><b>2×</b>World Champion designer, Gentry Stein</div>
+      <div><b>2×</b>World Champion designer</div>
       <div><b>100M+</b>views of the DNA trick</div>
-      <div><b>11</b>new releases since October</div>
+      <div><b>11</b>new releases</div>
     </div>
   </div>
 </section>
@@ -439,7 +444,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Step one</span><h2>Find your <i>level</i></h2></div>
-      <p>Three kinds of yoyo, one right answer for each. Pick where you are today and add our first choice to your cart.</p>
     </div>
     <div class="levels">
       <article class="lvl">
@@ -447,7 +451,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
         <div class="in">
           <span class="tag">Beginner · responsive</span>
           <h3>First throw</h3>
-          <p>Comes back with a tug, so you spend your time learning tricks.</p>
+          <p>Comes back with a tug.</p>
           <div class="pick" data-pick="yoyo-master-pack"></div>
           <a class="more" href="#shop" data-jump="pack">See all starter packs</a>
         </div>
@@ -457,7 +461,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
         <div class="in">
           <span class="tag">DNA · fingerspin</span>
           <h3>The viral trick</h3>
-          <p>Self-centering caps make the DNA land. Free DNA string included.</p>
+          <p>Free DNA string included.</p>
           <div class="pick" data-pick="dna-king-yoyo"></div>
           <a class="more" href="#deals">See every DNA deal</a>
         </div>
@@ -467,7 +471,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
         <div class="in">
           <span class="tag">Pro · unresponsive</span>
           <h3>Stage ready</h3>
-          <p>Wide, stable and long-spinning. Binds back to your hand.</p>
+          <p>Wide, stable, long-spinning.</p>
           <div class="pick" data-pick="vantage-yoyo"></div>
           <a class="more" href="#compare">Compare pro specs</a>
         </div>
@@ -485,7 +489,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     <div>
       <span class="kicker">The drop · released Dec 2</span>
       <h2>Christmas Mouse <i>AIRA</i></h2>
-      <p>A holiday edition of the 50-gram AIRA, the hyper-light trainer that makes you play cleaner. Gold anodized, engraved, and gone when the run sells out.</p>
+      <p>Holiday edition of the 50-gram AIRA. Gold, engraved, 50 made.</p>
       <div class="meter" aria-hidden="true">
         <div class="row"><span>Production run</span><b>50 pieces total</b></div>
         <div class="ticks" id="ticks"></div>
@@ -503,7 +507,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">New releases</span><h2>Fresh off the <i>lathe</i></h2></div>
-      <p>Every yoyo released this year, newest first. The outline on each card is drawn to scale from its real diameter and width.</p>
     </div>
     <div class="grid" id="newGrid"></div>
   </div>
@@ -513,7 +516,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">The upgrade path</span><h2>Know your <i>next step</i></h2></div>
-      <p>Most players climb in this order. Start where you are, and you'll know exactly what to throw next.</p>
     </div>
     <div class="ladder" id="ladderGrid"></div>
     <div class="ladder-base" aria-hidden="true"></div>
@@ -524,7 +526,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Holiday deals</span><h2>Free gift <i>in the box</i></h2></div>
-      <p>These yoyos ship with a free pack of DNA string, or a whole Replay Pro with the Shutter. The price shown already includes it.</p>
     </div>
     <div class="grid" id="dealGrid"></div>
   </div>
@@ -534,7 +535,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Complete the setup</span><h2>String breaks. <i>Be ready.</i></h2></div>
-      <p>Fresh string, a spare bearing and a case keep you throwing. Add them now and they ship with your yoyo.</p>
     </div>
     <div class="grid" id="setupGrid"></div>
   </div>
@@ -544,12 +544,11 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Proven on stage</span><h2>Built by players who <i>win</i></h2></div>
-      <p>The same yoyos you see in these contest and street shots. Tap one to add it.</p>
     </div>
     <div class="stats">
-      <div><b>2014</b><span>Gentry Stein wins his first World title with the Shutter.</span></div>
-      <div><b>2019</b><span>A second World title, trained on a mini yoyo.</span></div>
-      <div><b>2026</b><span>Thomas Rajan becomes US National Champion, then designs the Overchill.</span></div>
+      <div><b>2014</b><span>First World title, on the Shutter.</span></div>
+      <div><b>2019</b><span>Second World title.</span></div>
+      <div><b>2026</b><span>Thomas Rajan, US National Champion.</span></div>
     </div>
     <div class="reels" id="reels" tabindex="0" role="group" aria-label="Photos of YoYoChampion yoyos in play"></div>
   </div>
@@ -559,7 +558,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Compare specs</span><h2>Numbers, <i>side by side</i></h2></div>
-      <p>Diameter, width and weight for every yoyo that lists them. Tap a column to sort.</p>
     </div>
     <div class="tablewrap" tabindex="0" role="group" aria-label="Spec comparison table"><table id="cmp">
       <caption class="sr">Yoyo specifications</caption>
@@ -580,7 +578,6 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap">
     <div class="head">
       <div><span class="kicker">Shop all</span><h2>The whole <i>lineup</i></h2></div>
-      <p>Every yoyo, pack, string, bearing and case in the store.</p>
     </div>
     <div class="filters">
       <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
@@ -600,11 +597,9 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <div class="wrap faq">
     <div><span class="kicker">Before you buy</span><h2 style="margin-top:14px">Quick <i>answers</i></h2></div>
     <div>
-      <details open><summary>Responsive or unresponsive: which do I need?</summary><p>Responsive yoyos (Arrow, VYRAL, Replay Pro, the Master Pack) return with a tug and are best for learning. Unresponsive yoyos (Shutter, Vantage, Olympus) keep spinning until you do a bind, which unlocks longer and more advanced tricks.</p></details>
-      <details><summary>Short or long DNA string?</summary><p>Short is 33 inches and is recommended for players under 5'4". Long is 44 inches and suits taller players.</p></details>
-      <details><summary>How does checkout work?</summary><p>Your cart here hands off to the official gentrystein.com checkout with every item and color you picked. Shipping and tax are calculated there before you pay.</p></details>
-      <details><summary>Are these prices current?</summary><p>Prices and stock on this page are a snapshot from <span id="stamp">Dec 3, 2026</span>. The checkout always shows the live price and availability.</p></details>
-      <details><summary>How long does a bearing swap take?</summary><p>Under a minute. A fresh bearing makes a tired yoyo play like new, so it's worth keeping a spare.</p></details>
+      <details open><summary>Responsive or unresponsive?</summary><p>Responsive comes back with a tug: best for learning. Unresponsive spins until you bind: for advanced tricks.</p></details>
+      <details><summary>Short or long DNA string?</summary><p>Short (33") if you are under 5'4". Long (44") if taller.</p></details>
+      <details><summary>How does checkout work?</summary><p>Your cart opens in the gentrystein.com checkout, which shows live price, stock, shipping and tax. Prices here are from <span id="stamp">Dec 3, 2026</span>.</p></details>
     </div>
   </div>
 </section>
@@ -613,7 +608,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
 <footer class="foot">
   <div class="wrap cols">
     <div><a class="logo" href="#top"><img src="img/logo.png" alt="YoYoChampion" width="200" height="89"></a>
-      <p>Yoyos designed by World and US National champions. Sold and shipped by gentrystein.com.</p></div>
+      <p>Sold and shipped by gentrystein.com.</p></div>
     <ul>
       <li><a href="#level">Find your level</a></li><li><a href="#new">New releases</a></li><li><a href="#deals">Deals</a></li><li><a href="#compare">Compare</a></li><li><a href="#shop">Shop all</a></li><li><a href="https://gentrystein.com" target="_blank" rel="noopener">gentrystein.com</a></li>
     </ul>
@@ -632,7 +627,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   <p class="sr" role="status" id="cartSay"></p>
   <div class="ft">
     <div class="tot"><span>Subtotal</span><span id="cartTot">$0</span></div>
-    <p>Shipping and tax are calculated at checkout on gentrystein.com.</p>
+    <p>Shipping and tax at checkout.</p>
     <a class="btn neon block" id="cartGo" target="_blank" rel="noopener">Checkout on gentrystein.com</a>
   </div>
 </dialog>
@@ -730,13 +725,13 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     lines.some(function(e){
       var h=e.p.h, setId=SET[h], s=setId&&byV[setId];
       if(s&&String(e.v.id)!==setId&&s.v.a&&!cart[setId]){ var sv=2*e.v.p-s.v.p;
-        if(sv>0){ out.push({swap:1,img:vImg(e.p,s.v),tag:'Save '+money(sv),nm:'Take the pair',why:'Both colorways for '+money(s.v.p)+' instead of '+money(2*e.v.p)+'.',btns:[{from:e.v.id,to:setId,label:'Upgrade +'+money(s.v.p-e.v.p)}]}); return true; } }
+        if(sv>0){ out.push({swap:1,img:vImg(e.p,s.v),tag:'Save '+money(sv),nm:'Take the pair',why:'Both colors for '+money(s.v.p)+'.',btns:[{from:e.v.id,to:setId,label:'Upgrade +'+money(s.v.p-e.v.p)}]}); return true; } }
       var d=byH[SWAP[h]]; if(!d) return false;
       var c=d.v.filter(function(v){ return v.a&&v.o[0]===e.v.o[0]&&v.p-e.v.p<=2&&!cart[v.id]; }); if(!c.length) return false;
       var isLen=!!lenOf(c[0]); if(isLen&&pref){ var f=c.filter(function(v){return lenOf(v)===pref;}); if(f.length) c=f; }
       if(isLen) hasDna=1; c=c.slice(0,3); var dl=Math.min.apply(null,c.map(function(v){return v.p-e.v.p;}));
       out.push({swap:1,img:d.img,tag:'Free extra',nm:isLen?'Same yoyo + free DNA string':'Same yoyo + free Replay Pro',
-        why:(dl>0?'Only +'+money(dl)+'. ':'Same price. ')+(isLen?(c.length>1?'Under 5′4″? Go Short.':'The swivel string made for the DNA trick.'):'Pick the Replay Pro color.'),
+        why:(dl>0?'Only +'+money(dl)+'. ':'Same price. ')+(isLen?(c.length>1?'Under 5′4″? Go Short.':''):'Pick the Replay Pro color.'),
         btns:c.map(function(v){ return {from:e.v.id,to:v.id,label:c.length>1?(isLen?lenLabel(v):v.o[1]):'Swap it in'}; })});
       return true;
     });
@@ -753,25 +748,25 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     if(tr.dna&&!hasDna){
       var both=byH['dna-string']?byH['dna-string'].v.filter(function(v){return v.a&&three(v);}):[];
       var pk=pref&&both.some(function(v){return lenOf(v)===pref;})?function(v){return three(v)&&lenOf(v)===pref;}:three;
-      if(!tr.str||ft.dna&&!ft.str) x(90,'dna','dna-string','Made for the DNA trick. The swivel lets the string untwist while you play.',pk);
-      else x(45,'dna','dna-string','One comes in the box. String wears out, so keep spares.',pk);
+      if(!tr.str||ft.dna&&!ft.str) x(90,'dna','dna-string','Made for the DNA trick.',pk);
+      else x(45,'dna','dna-string','Spares. String wears out.',pk);
     }
     if(!hasStr){
-      if(tr.pro){ x(80,'pro','form-pro-yoyo-string','String is made to wear out. Practice a lot and you will want a fresh one every few days.');
-        if(!byH['form-pro-yoyo-string']||!avail(byH['form-pro-yoyo-string'])) x(78,'pro','mzhtuv1qm6rsfjmeie8izknnx8493s','String is made to wear out. Keep a fresh pack around.'); }
-      else if(tr.resp) x(80,'resp','mzhtuv1qm6rsfjmeie8izknnx8493s','Swap string when it looks fuzzy or frayed. Ten spares.');
+      if(tr.pro){ x(80,'pro','form-pro-yoyo-string','String wears out. Keep it fresh.');
+        if(!byH['form-pro-yoyo-string']||!avail(byH['form-pro-yoyo-string'])) x(78,'pro','mzhtuv1qm6rsfjmeie8izknnx8493s','String wears out. Keep it fresh.'); }
+      else if(tr.resp) x(80,'resp','mzhtuv1qm6rsfjmeie8izknnx8493s','Ten spare strings.');
     }
-    if(yoyos>=3&&total()>=100) x(72,null,'10-yoyo-case','Holds 10 yoyos'+(tr.mini?', with 2 slots sized for minis.':', all in one place.'),null,true);
+    if(yoyos>=3&&total()>=100) x(72,null,'10-yoyo-case','Holds 10 yoyos'+(tr.mini?', 2 mini slots.':'.'),null,true);
     if(yoyos>=1&&!has['10-yoyo-case']){
-      if(top>=50) x(top>=100?82:70,null,'single-yoyo-case','Hard shell with a carabiner. Keeps a metal yoyo safe in your bag.');
-      else if(!has['single-yoyo-case']) x(50,null,'yoyo-holder','Clips one yoyo to your bag so it goes where you go.');
+      if(top>=50) x(top>=100?82:70,null,'single-yoyo-case','Hard shell. Clips to your bag.');
+      else if(!has['single-yoyo-case']) x(50,null,'yoyo-holder','Clips to your bag.');
     }
-    if(tr.bi) x(66,'bi','bimetal-yoyo-rim-alignment-tool','Knock a steel rim out of place? This seats it back.');
-    if(tr.brg) x(85,'brg','long-spin-bearing-lube','One drop after cleaning keeps a bearing spinning long.',null,true);
-    else if(tr.pro&&yoyos) x(55,'pro','long-spin-bearing-lube','Bearings rarely need replacing. They need a clean, then one drop of this.');
-    if(tr.flag&&!has['center-track-yoyo-bearing']) x(48,'flag','pro-yoyo-bearing','A fresh bearing swaps in under a minute.');
+    if(tr.bi) x(66,'bi','bimetal-yoyo-rim-alignment-tool','Reseats a knocked steel rim.');
+    if(tr.brg) x(85,'brg','long-spin-bearing-lube','One drop keeps bearings fast.',null,true);
+    else if(tr.pro&&yoyos) x(55,'pro','long-spin-bearing-lube','One drop keeps bearings fast.');
+    if(tr.flag&&!has['center-track-yoyo-bearing']) x(48,'flag','pro-yoyo-bearing','Spare bearing. Swaps in a minute.');
     if(tr.drg) x(52,'drg','nine-dragons-replacement-shells','Swap the shell color on your Dragons.');
-    if(hasStr||hasDna||tr.brg) x(40,null,'yoyofactory-multitool','Cuts string to length and pulls bearings. Lives on your keys.',null,true);
+    if(hasStr||hasDna||tr.brg) x(40,null,'yoyofactory-multitool','Cuts string, pulls bearings.',null,true);
     cand.sort(function(a,b){ return b.score-a.score; });
     cand.slice(0,3-out.length).forEach(function(c){
       var two=c.p.h==='dna-string'&&c.vs.length>1;
@@ -899,7 +894,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   (function(){ var e=byV['68356358635735'], b=document.querySelector('.drop [data-add]'); if(!e||!e.v.a){ b.disabled=true; b.textContent='Sold out'; b.removeAttribute('data-add'); } })();
 
   /* ladder */
-  var LADDER=[['arrow-dna','Step 1 · Learn','Responsive, with a fingerspin face. Your first tricks start here.'],['shutter','Step 2 · First metal','The yoyo that won a World title. Your first unresponsive throw.'],['vantage-yoyo','Step 3 · Compete','Wide 58 mm monometal built for contest combos.'],['olympus-yoyo','Step 4 · Flagship','Aluminum, stainless steel and POM in one Fusion Rim. The top of the line.']];
+  var LADDER=[['arrow-dna','Step 1 · Learn','Your first tricks.'],['shutter','Step 2 · First metal','Won a World title.'],['vantage-yoyo','Step 3 · Compete','Built for contest combos.'],['olympus-yoyo','Step 4 · Flagship','Top of the line.']];
   document.getElementById('ladderGrid').innerHTML=LADDER.map(function(r){ var p=byH[r[0]]; if(!p) return ''; var v=firstV(p);
     return '<article class="rung"><div class="yo"><img src="'+vImg(p,v)+'" alt="'+esc(p.t)+'" width="640" height="640" loading="lazy" decoding="async"></div><div class="ped"><span class="step">'+r[1]+'</span><h3>'+esc(p.t.replace(/ Yoyo$/,''))+'</h3><p>'+r[2]+'</p><div class="pr">'+(minP(p)<maxP(p)?'<small>from</small>':'')+money(minP(p))+'</div>'+addBtn(p,v,'Add to cart')+'</div></article>'; }).join('');
 
