@@ -84,18 +84,18 @@
 
   /* ---------- flow: ask only what is still missing ---------- */
   var Q={
-    who:{t:'Hi! Who is the yoyo for?',o:[['me','Me'],['kid','My kid'],['gift','A gift for someone']]},
-    age:{t:'How old are they?',o:[[6,'Under 8'],[10,'8 to 12'],[14,'13 or older']]},
+    who:{t:'Who\'s it for?',o:[['me','Me'],['kid','My kid'],['gift','A gift']]},
+    age:{t:'Their age?',o:[[6,'Under 8'],[10,'8–12'],[14,'13+']]},
     level:{
-      me:{t:'How do you play right now?',o:[['new','Never tried'],['basic','I can throw a sleeper'],['bind','I can bind'],['comp','I compete']]},
-      kid:{t:'Have they played before?',o:[['new','Never'],['basic','A little'],['bind','A lot (they can bind)']]},
+      me:{t:'Your level?',o:[['new','New'],['basic','Basics'],['bind','Can bind'],['comp','Compete']]},
+      kid:{t:'Played before?',o:[['new','Never'],['basic','A little'],['bind','A lot']]},
       gift:{t:'How much do they play?',o:[['new','Not sure'],['new','Never'],['basic','A little'],['bind','A lot']]}},
     style:{
-      basic:{t:'What do you want to learn next?',o:[['unresp','Binds and metal yoyos'],['dna','The DNA trick']]},
-      bind:{t:'What do you like?',o:[['speed','Fast, technical'],['stable','Long, stable combos'],['dna','Fingerspins and DNA'],['fun','Something different']]}}
+      basic:{t:'Learn next?',o:[['unresp','Binds'],['dna','DNA trick']]},
+      bind:{t:'Your style?',o:[['speed','Speed'],['stable','Stable'],['dna','DNA'],['fun','Fun']]}}
   };
   function next(){
-    if(A.product){ var p=byH[A.product]; delete A.product; if(p&&avs(p).length){ say('Here it is:'); showCard(p,PK[p.h]?PK[p.h].why:p.b,true); return tail(); } }
+    if(A.product){ var p=byH[A.product]; delete A.product; if(p&&avs(p).length){ showCard(p,null,true); return tail(); } }
     if(!A.who) return ask('who',Q.who);
     if(A.who==='kid'&&A.age==null&&!A.level) return ask('age',Q.age);
     if(A.who==='kid'&&A.age<8){ A.level='new'; }
@@ -122,7 +122,7 @@
       /* maybe they typed one of the chip labels */
       var chip=[].slice.call(log.querySelectorAll('.yf-opts .yf-chip')).filter(function(b){ return b.textContent.toLowerCase().indexOf(t.toLowerCase())>-1; })[0];
       if(chip){ chip.click(); return; }
-      say('I didn\'t catch that. Try something like "gift for my 10 year old", "DNA yoyo under $60" or just tap an option.');
+      say('Try "gift for my 10 year old" or tap an option.');
       return;
     }
     clearChips();
@@ -132,7 +132,6 @@
     /* enough to go on: don't make them answer what they already told us */
     if(!A.who&&(A.level||A.style||A.budget!=null)) A.who='me';
     if(!A.level&&A.style) A.level=A.who==='kid'&&!(A.age>=13)?'new':A.style==='dna'||A.style==='unresp'?'basic':'bind';
-    if(redo&&!o.product) say('Got it, updating.');
     next();
   }
 
@@ -154,15 +153,15 @@
   }
   function results(){
     var r=rank(); shown=r.list.map(function(x){ return x.p.h; });
-    if(!r.list.length){ say('Nothing in stock fits that right now. Try a different budget, or start over.'); return tail(); }
+    if(!r.list.length){ say('Nothing in stock fits. Try again.'); return tail(); }
     var who=A.who==='kid'?'your kid':A.who==='gift'?'them':'you';
-    say(esc(r.over?'Nothing in stock is under '+money(A.budget)+'. Closest:':(A.who==='me'?'Here\'s my pick for you:':'Here\'s my pick for '+who+':')));
-    showCard(r.list[0].p,r.list[0].k.why,true);
+    if(r.over) say('Closest match:');
+    showCard(r.list[0].p,null,true);
     if(r.list.length>1){
-      say('<div class="yf-alt-h">Also great</div>'+r.list.slice(1).map(function(x){
-        return '<button type="button" class="yf-alt" data-pick="'+esc(x.p.h)+'"><img src="'+esc(th(x.p.img))+'" alt="" width="44" height="44"><span><b>'+esc(nm(x.p))+'</b> · from '+money(x.pr)+'<small>'+esc(x.k.why)+'</small></span><span class="yf-go" aria-hidden="true">›</span></button>'; }).join(''),'bot');
+      say('<div class="yf-alt-h">Or</div>'+r.list.slice(1).map(function(x){
+        return '<button type="button" class="yf-alt" data-pick="'+esc(x.p.h)+'"><img src="'+esc(th(x.p.img))+'" alt="" width="44" height="44"><span><b>'+esc(nm(x.p))+'</b><small>from '+money(x.pr)+'</small></span><span class="yf-go" aria-hidden="true">›</span></button>'; }).join(''),'bot');
     }
-    if(A.who==='gift'&&(A.level==='new'||!A.level)) say('Not sure what they\'d like? An <a href="'+STORE+'/products/gift-card" target="_blank" rel="noopener">e-gift card</a> lets them choose.');
+    if(A.who==='gift'&&(A.level==='new'||!A.level)) say('Or give an <a href="'+STORE+'/products/gift-card" target="_blank" rel="noopener">e-gift card</a>.');
     tail();
   }
   /* product card with its own color (and string length) picker */
@@ -174,11 +173,12 @@
     function pv(v,i){ return i===0?String(v.o[0]).replace(LEN,''):v.o[i]; }
     var def=avs(p).filter(function(v){ return !A.len||!lenOf(v)||lenOf(v)===A.len; })[0]||avs(p)[0]||vs[0];
     sel=def.o.map(function(_,i){ return pv(def,i); });
-    var showSw=opts.length&&EX.indexOf(0)<0, o1=[], im1={}; vs.forEach(function(v){ var k=pv(v,0); if(o1.indexOf(k)<0){ o1.push(k); im1[k]=p.vimg&&p.vimg[v.o[0]]; } });
+    var o1=[], im1={}; vs.forEach(function(v){ var k=pv(v,0); if(v.a&&o1.indexOf(k)<0){ o1.push(k); im1[k]=p.vimg&&p.vimg[v.o[0]]; } });   /* in-stock colors only */
+    var showSw=opts.length&&EX.indexOf(0)<0&&o1.length>1;
     var others=[]; for(var i=1;i<opts.length;i++){ if(EX.indexOf(i)>-1) continue; var vals=[]; vs.forEach(function(v){ if(v.o[i]!=null&&vals.indexOf(v.o[i])<0) vals.push(v.o[i]); }); others.push({i:i,name:opts[i],vals:vals}); }
     el.innerHTML='<div class="yf-card"><img class="yf-main" src="" alt="" width="96" height="96"><div><div class="yf-nm">'+esc(nm(p))+'</div><div class="yf-pr"></div></div></div>'+
       (why?'<p class="yf-why">'+esc(why)+'</p>':'')+
-      (showSw?'<div class="yf-lbl">'+esc(opts[0])+': <b></b></div><div class="yf-sw" role="radiogroup" aria-label="'+esc(opts[0])+'">'+o1.map(function(n){
+      (showSw?'<div class="yf-lbl"><b></b></div><div class="yf-sw" role="radiogroup" aria-label="'+esc(opts[0])+'">'+o1.map(function(n){
         var im=im1[n], ok=vs.some(function(v){ return pv(v,0)===n&&v.a; });
         return '<button type="button" role="radio" data-o="0" data-v="'+esc(n)+'" class="'+(im?'':'txt ')+(ok?'':'oos')+'" title="'+esc(n)+'" aria-label="'+esc(n)+(ok?'':' (sold out)')+'">'+(im?'<img src="'+esc(th(im))+'" alt="" width="36" height="36" loading="lazy">':esc(n))+'</button>'; }).join('')+'</div>':'')+
       others.map(function(g){ return '<div class="yf-lbl">'+esc(g.name)+'</div><div class="yf-sw" role="radiogroup" aria-label="'+esc(g.name)+'">'+g.vals.map(function(x){ return '<button type="button" role="radio" class="txt" data-o="'+g.i+'" data-v="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')+'</div>'; }).join('')+
@@ -224,14 +224,14 @@
   '.yf-panel{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;width:min(390px,calc(100vw - 28px));max-height:min(640px,calc(100dvh - 100px));display:flex;flex-direction:column;background:#fff;color:#151515;border:2px solid #151515;border-radius:18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.6);font-family:"Jost",system-ui,sans-serif;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.1,1),visibility 0s .35s}'+
   '.yf-panel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}'+
   '.yf-hd{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:#0b0b0b;color:#fff}.yf-hd b{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:16px;display:block}.yf-hd small{display:flex;align-items:center;gap:5px;color:#a9a9a4;font-size:12px;margin-top:2px}.yf-hd small svg{width:12px;height:12px;color:#b9ff1f;flex:none}.yf-hd>div{flex:1}'+
-  '.yf-re{min-height:44px;padding:0 12px;border:0;background:none;color:#a9a9a4;font:600 13px/1 "Jost",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.yf-re:focus-visible{outline:3px solid #b9ff1f}.yf-x{width:44px;height:44px;border-radius:50%;border:1px solid #2a2a2a;background:none;color:#fff;font-size:20px;cursor:pointer}.yf-x:focus-visible{outline-color:#b9ff1f}'+
+  '.sr-yf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.yf-hd b{display:inline-flex!important}.yf-hd>div{display:flex;align-items:center;gap:8px}.yf-hd small{margin:0!important}.yf-hd small svg{width:15px!important;height:15px!important}.yf-re{min-height:44px;padding:0 12px;border:0;background:none;color:#a9a9a4;font:600 13px/1 "Jost",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.yf-re:focus-visible{outline:3px solid #b9ff1f}.yf-x{width:44px;height:44px;border-radius:50%;border:1px solid #2a2a2a;background:none;color:#fff;font-size:20px;cursor:pointer}.yf-x:focus-visible{outline-color:#b9ff1f}'+
   '.yf-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f4f4f2;overscroll-behavior:contain}'+
   '.yf-msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.4}.yf-msg.bot{background:#fff;border:1px solid #e4e4e0;align-self:flex-start;border-bottom-left-radius:4px}.yf-msg.me{background:#151515;color:#fff;align-self:flex-end;border-bottom-right-radius:4px;font-weight:600}.yf-msg.yf-pick{max-width:100%;width:100%;border:2px solid #151515}'+
   '.yf-log>*,.yf-hd{flex:none}.yf-btn,.yf-chip{white-space:nowrap}.yf-card>div{min-width:0;flex:1}.yf-panel p{max-width:none}.yf-panel img{max-width:none}.yf-log{min-height:0}'+
   '.yf-opts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px}.yf-chip{min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #151515;background:#fff;color:#151515;font:700 14px/1 "Jost",system-ui,sans-serif;cursor:pointer}.yf-chip:hover{background:#b9ff1f}'+
   '.yf-card{display:flex;gap:12px;align-items:center}.yf-card img{width:96px;height:96px;border-radius:12px;object-fit:cover;border:1px solid #e4e4e0;flex:none}.yf-nm{font-weight:800;text-transform:uppercase;font-size:17px;line-height:1.15}.yf-pr{font-weight:700;margin-top:4px;font-size:14px;color:#6a6a66}'+
   '.yf-why{margin:10px 0;font-size:14.5px}.yf-act{display:flex;align-items:center;gap:14px}.yf-btn{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:#b9ff1f;color:#151515;font:800 13.5px/1 "Jost",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 0 0 2px #151515}.yf-btn.sm{min-height:44px;padding:0 16px;background:#151515;color:#fff}.yf-link{color:#151515;font-weight:700;font-size:14px;text-underline-offset:3px;padding:12px 0}'+
-  '.yf-alt-h{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a6a66;margin-bottom:6px}.yf-alt{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0}.yf-alt img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e4e4e0}.yf-alt small{display:block;color:#6a6a66;font-size:12.5px;line-height:1.3;margin-top:2px}.yf-alt b{font-weight:800}'+
+  '.yf-alt small{margin:0!important}.yf-alt-h{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6a6a66;margin-bottom:6px}.yf-alt{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0}.yf-alt img{width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid #e4e4e0}.yf-alt small{display:block;color:#6a6a66;font-size:12.5px;line-height:1.3;margin-top:2px}.yf-alt b{font-weight:800}'+
   '.yf-alt{all:unset;box-sizing:border-box;cursor:pointer;width:100%;border-radius:10px;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 4px;font:inherit;color:inherit}.yf-alt:hover{background:#f4f4f2}.yf-alt:focus-visible{outline:3px solid #151515}.yf-alt>span{min-width:0}.yf-go{font-size:26px;font-weight:700;padding:0 6px}'+
   '.yf-lbl{font-size:13px;color:#6a6a66;margin:10px 0 6px}.yf-lbl b{color:#151515;font-weight:600}.yf-sw{display:flex;flex-wrap:wrap;gap:8px}.yf-sw button{width:44px;height:44px;border-radius:50%;border:0;padding:3px;background:#fff;box-shadow:inset 0 0 0 1px #e4e4e0;cursor:pointer;display:grid;place-items:center;position:relative}.yf-sw button img{width:100%;height:100%;border-radius:50%;object-fit:cover}.yf-sw button[aria-checked="true"]{box-shadow:0 0 0 2.5px #151515}.yf-sw button.txt{width:auto;height:auto;min-height:40px;border-radius:999px;padding:0 14px;font:600 13.5px/1 "Jost",system-ui,sans-serif;color:#151515}.yf-sw button.oos{opacity:.4}.yf-sw button.oos:not(.txt)::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#151515;transform:rotate(-45deg)}.yf-sw button.txt.oos{text-decoration:line-through}.yf-sw button:focus-visible{outline:3px solid #151515;outline-offset:2px}.yf-hint{font-size:13px;color:#6a6a66;margin:8px 0 0}.yf-act{margin-top:12px}.yf-btn:disabled{opacity:.45;cursor:default}.yf-pr s{color:#9a9a96;font-weight:500}.yf-msg a{color:#151515;font-weight:700}'+
   '.yf-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e4e4e0;background:#fff;flex:none}.yf-in input{flex:1;min-width:0;min-height:46px;border:1.5px solid #151515;border-radius:999px;padding:0 16px;font:500 16px/1 "Jost",system-ui,sans-serif;color:#151515;background:#fff}.yf-in input:focus-visible{outline:3px solid #b9ff1f;outline-offset:1px}.yf-in button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#151515;color:#b9ff1f;cursor:pointer;display:grid;place-items:center}.yf-in button svg{width:20px;height:20px}.yf-in button:focus-visible{outline:3px solid #151515;outline-offset:2px}'+
@@ -242,12 +242,12 @@
     var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
     root=document.createElement('div'); root.className='yf';
     root.innerHTML='<button type="button" class="yf-launch" aria-expanded="false" aria-controls="yfPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 10a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4M12 16.5v.1"/></svg>Help me choose</button>'+
-      '<div class="yf-panel" id="yfPanel" role="dialog" aria-label="Yoyo Finder" inert><div class="yf-hd"><div><b>Yoyo Finder</b><small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private · stays on your device</small></div><button type="button" class="yf-re">Start over</button><button type="button" class="yf-x" aria-label="Close Yoyo Finder">×</button></div><div class="yf-log" role="log" aria-live="polite"></div><form class="yf-in" autocomplete="off"><label class="sr" for="yfText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Or type what you are looking for</label><input id="yfText" type="text" maxlength="200" enterkeyhint="send" placeholder="Or type, e.g. gift for my 9 year old"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>';
+      '<div class="yf-panel" id="yfPanel" role="dialog" aria-label="Yoyo Finder" inert><div class="yf-hd"><div><b>Yoyo Finder</b><small title="Private: stays on your device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="sr-yf">Private, stays on your device</span></small></div><button type="button" class="yf-re">Start over</button><button type="button" class="yf-x" aria-label="Close Yoyo Finder">×</button></div><div class="yf-log" role="log" aria-live="polite"></div><form class="yf-in" autocomplete="off"><label class="sr" for="yfText" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Or type what you are looking for</label><input id="yfText" type="text" maxlength="200" enterkeyhint="send" placeholder="Or type: gift for my 9yo"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>';
     document.body.appendChild(root);
     launcher=root.querySelector('.yf-launch'); panel=root.querySelector('.yf-panel'); log=root.querySelector('.yf-log'); input=root.querySelector('#yfText');
     root.querySelector('.yf-re').addEventListener('click',function(){ start(); focusFirst(); });
     root.querySelector('.yf-in').addEventListener('submit',function(e){ e.preventDefault(); var t=input.value; input.value=''; onText(t); });
-    log.addEventListener('click',function(e){ var a=e.target.closest('.yf-alt[data-pick]'); if(!a) return; var p=byH[a.dataset.pick]; if(p){ clearChips(); showCard(p,PK[p.h]&&PK[p.h].why,true); tail(); } });
+    log.addEventListener('click',function(e){ var a=e.target.closest('.yf-alt[data-pick]'); if(!a) return; var p=byH[a.dataset.pick]; if(p){ clearChips(); showCard(p,null,true); tail(); } });
     launcher.addEventListener('click',function(){ document.documentElement.classList.add('yf-open'); open(); });
     root.querySelector('.yf-x').addEventListener('click',function(){ document.documentElement.classList.remove('yf-open'); close(); });
     panel.addEventListener('keydown',function(e){ if(e.key==='Escape'){ e.stopPropagation(); document.documentElement.classList.remove('yf-open'); close(); } });
