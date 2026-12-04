@@ -29,7 +29,10 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-padding-top:84px} /* in-page jumps are handled in JS: short = smooth, far = instant + arrive */
+.arrive{animation:arrive .5s var(--ease)}
+@keyframes arrive{from{opacity:.25;transform:translateY(18px)}}
+[tabindex="-1"]:focus{outline:none}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img,svg,video{display:block;max-width:100%}
 a{color:inherit}
@@ -1079,6 +1082,26 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
   renderAll();
   document.querySelectorAll('[data-jump]').forEach(function(a){ a.addEventListener('click',function(){ setCat(a.dataset.jump); }); });
 
+  /* in-page links: a long smooth scroll past several screens is disorienting, so
+     nearby targets glide, far ones jump straight there and the section eases in.
+     pushState means the browser Back button returns to where you were. */
+  var RM=matchMedia('(prefers-reduced-motion: reduce)');
+  function jumpTo(t,h){
+    var pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    var y=h==='#top'?0:Math.max(0,Math.round(t.getBoundingClientRect().top+window.scrollY-pad));
+    var far=Math.abs(y-window.scrollY)>window.innerHeight*1.2;
+    if(location.hash!==h&&history.pushState) history.pushState(null,'',h);
+    if(far||RM.matches){ window.scrollTo(0,y); if(!RM.matches&&h!=='#top'){ t.classList.remove('arrive'); void t.offsetWidth; t.classList.add('arrive'); } }
+    else window.scrollTo({top:y,behavior:'smooth'});
+    if(!t.hasAttribute('tabindex')) t.setAttribute('tabindex','-1'); t.focus({preventScroll:true});
+  }
+  document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    var a=e.target.closest('a[href^="#"]'); if(!a) return; var h=a.getAttribute('href'); if(h.length<2) return;
+    var t=document.getElementById(h.slice(1)); if(!t) return; e.preventDefault(); jumpTo(t,h);
+  });
+  document.addEventListener('animationend',function(e){ if(e.animationName==='arrive') e.target.classList.remove('arrive'); });
+
   /* main menu: dropdowns on desktop, one panel on phones */
   (function(){
     var nav=document.getElementById('menu'), btn=document.getElementById('menuBtn'), dds=[].slice.call(nav.querySelectorAll('details'));
@@ -1089,7 +1112,7 @@ dialog.cart[open]{display:flex;flex-direction:column;animation:slide .45s var(--
     nav.addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; var h=a.getAttribute('href');
       if(a.dataset.cat) setCat(a.dataset.cat);
       setMenu(false);
-      if(h.charAt(0)==='#'){ var t=document.querySelector(h); if(t){ e.preventDefault(); requestAnimationFrame(function(){ t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); if(history.replaceState) history.replaceState(null,'',h); }); } } });
+      if(h.charAt(0)==='#'){ var t=document.querySelector(h); if(t){ e.preventDefault(); requestAnimationFrame(function(){ jumpTo(t,h); }); } } });
     document.addEventListener('click',function(e){ if(!e.target.closest('.top')) setMenu(false); });
     document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var o=dds.filter(function(d){ return d.open; })[0];
       if(nav.classList.contains('open')){ setMenu(false); btn.focus(); } else if(o){ o.open=false; o.querySelector('summary').focus(); } });
